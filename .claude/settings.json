@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./pnpm-lock.yaml)",
+      "Read(./node_modules/**)",
+      "Read(./packages/ocr-vision/.venv/**)",
+      "Read(./packages/ocr-vision/build-dist/**)",
+      "Read(./.turbo/**)",
+      "Read(./dist-installer/**)",
+      "Read(./dist-bootstrap/**)",
+      "Read(./apps/desktop/src-tauri/resources/**)",
+      "Read(./packages/ocr-vision/build-work/**)"
+    ],
+    "ask": [
+      "Bash(git push origin master*)",
+      "PowerShell(git push origin master*)",
+      "Bash(git push release*)",
+      "PowerShell(git push release*)",
+      "Bash(gh workflow run*)",
+      "PowerShell(gh workflow run*)",
+      "Bash(pnpm recap:send*)",
+      "PowerShell(pnpm recap:send*)",
+      "Bash(npx supabase db push*)",
+      "PowerShell(npx supabase db push*)",
+      "Bash(pnpm exec supabase db push*)",
+      "PowerShell(pnpm exec supabase db push*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-typecheck.mjs\"",
+            "timeout": 240
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "claude-security@claude-plugins-official": true
+  }
+}
