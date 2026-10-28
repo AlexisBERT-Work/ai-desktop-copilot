@@ -83,7 +83,8 @@ what you changed.
   `promisify(execFile)` again), `lib/http` (never a bare `fetch`: it has no timeout
   and no size cap), `lib/persistence` (atomic writes, `SqliteFile`), `lib/dataDir`,
   `llm/completion`, `memory/embedding`, `news/supabaseRest`, `lifecycle.ts`. The full
-  list is in [CLAUDE.md](CLAUDE.md).
+  list is in [.claude/rules/agent-runtime.md](.claude/rules/agent-runtime.md) (desktop
+  helpers: [.claude/rules/desktop.md](.claude/rules/desktop.md)).
 
 Run `pnpm format` before pushing; a pre-commit hook runs ESLint and Prettier on staged
 files.

@@ -55,8 +55,9 @@ aujourd'hui classé `critical`.
   le Ryzen 5 5500 : les synthèses récentes de meilleure qualité (**Pocket TTS
   français 24 couches, Kokoro**) sont **plus lentes que le temps réel**
   (RTF 1,3–1,4) et bégaieraient ; seul Piper tient (RTF 0,05). Même verdict
-  côté reconnaissance pour Kyutai STT / Voxtral (GPU obligatoire). Sur une
-  machine à GPU NVIDIA, ces choix seraient à rouvrir.
+  côté reconnaissance pour Kyutai STT / Voxtral (GPU obligatoire), et
+  whisper.cpp sur Vulkan est écarté parce qu'il prendrait de la VRAM au modèle
+  de chat. Sur une machine à GPU NVIDIA, ces choix seraient à rouvrir.
 - **La voix n'a pas de mot d'activation** : il faut `Ctrl+Espace` ou le bouton
   micro. Et CatDesk ne se laisse pas encore couper en parlant par-dessus
   (barge-in) — le haut-parleur repasserait dans le micro sans annulation
