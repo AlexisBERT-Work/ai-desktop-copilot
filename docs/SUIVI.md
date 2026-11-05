@@ -8,7 +8,7 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-10-30.
+> Dernière mise à jour : 2026-11-05.
 
 ---
 
@@ -45,6 +45,23 @@ depuis juillet), sauf **Security Audit** (#25) : vert sur `dev` depuis la PR #28
 (zod 4, vitest 4, overrides ciblés), fusionnée dans cette branche le
 2026-10-30 avec #27 et #29 (publication des dailys durcie). Sur la PR #26, le
 job Rust échouait sur un cache sherpa-onnx incomplet : corrigé le 2026-10-12.
+
+## 2026-11-05 — Réponses vides : une relance, puis un message d'échec
+
+Mesuré sur `qwen3:14b` avec Ollama 0.32.14 : 1 à 2 tâches sur 90 ne rendent
+rien. Ollama renvoie `content` vide et aucun `tool_calls` alors que le modèle a
+généré des tokens (41 sur « qu'est-ce que les dailys disent sur Nvidia ? »).
+L'orchestrateur prenait ça pour une réponse finale : écran blanc, et run compté
+comme réussi.
+
+- **Une relance par run**, qui ne change que la température (base + 0,2, au
+  moins 0,7) : prompt système, outils, messages et `num_ctx` restent identiques,
+  Ollama relit tout depuis son cache. Elle ne consomme pas d'itération.
+- **Encore vide** : message en français, puis étape `error` de code
+  `EMPTY_RESPONSE`. Le run est audité en erreur et compté en échec au playbook,
+  et rien n'est mémorisé.
+- **Le message passe par une étape `token`** : l'UI n'affiche pas le contenu
+  d'une étape `error`, seulement le statut « Une erreur s'est produite ».
 
 ## 2026-10-09 — Dans l'app réelle : VRAM, mémoire, préchauffage
 

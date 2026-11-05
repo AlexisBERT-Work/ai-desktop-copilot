@@ -53,6 +53,17 @@ const DEFAULT_MAX_ITERATIONS = 10;
  * que ça : il est chaud, et le cache contient déjà mieux (la vraie conversation).
  */
 const WARMUP_SKIP_IF_ACTIVE_WITHIN_MS = 60_000;
+/**
+ * Température de la relance après une réponse vide : base + écart, avec un
+ * plancher. Rejouer à l'identique ne sert à rien (à température 0, le même vide
+ * est revenu 4 fois sur 4), et un petit écart depuis 0 risquerait de retomber sur
+ * le même chemin : le plancher est la température par défaut du chat.
+ */
+const EMPTY_RETRY_TEMPERATURE_STEP = 0.2;
+const EMPTY_RETRY_MIN_TEMPERATURE = 0.7;
+const EMPTY_ANSWER_MESSAGE =
+  "Je n'ai pas réussi à répondre : le modèle a renvoyé une réponse vide, même après " +
+  'une nouvelle tentative. Reformule ta demande ou réessaie.';
 
 /**
  * Dépendances de l'orchestrateur. Les cinq premières sont requises ; les
@@ -393,6 +404,10 @@ export class AgentOrchestrator {
         { role: 'user', content: withTurnContext(input, turnContext) },
       ];
 
+      const baseTemperature = config.temperature ?? 0.7;
+      let temperature = baseTemperature;
+      let emptyRetried = false; // une seule relance par run, voir la branche réponse vide
+
       const maxIterations = config.maxIterations ?? DEFAULT_MAX_ITERATIONS;
       for (let iteration = 1; iteration <= maxIterations; iteration++) {
         // Interruption (bouton Stop) : on s'arrête net entre deux étapes.
@@ -405,7 +420,7 @@ export class AgentOrchestrator {
           messages,
           tools: availableTools.map(t => t.toOllamaSchema()),
           system: systemPrompt,
-          temperature: config.temperature ?? 0.7,
+          temperature,
           numCtx: NUM_CTX,
           maxTokens: MAX_TOKENS,
           // think:false — coupe le raisonnement caché des modèles qwen3 sur le
@@ -417,6 +432,7 @@ export class AgentOrchestrator {
           think: false,
           ...(signal ? { signal } : {}),
         });
+        temperature = baseTemperature; // une relance ne vaut que pour son propre tour
 
         const turn = yield* this.streamAssistantTurn(stream);
         if (turn.errored) {
@@ -449,9 +465,34 @@ export class AgentOrchestrator {
 
         // ─── No tool calls → final answer ─────────────────────
         if (toolCalls.length === 0) {
+          // Réponse vide : le modèle a généré des tokens, mais Ollama ne rend ni
+          // texte ni tool call (mesuré sur 1 à 2 tâches sur 90 ; sans doute un
+          // appel d'outil mal formé, avalé par son analyseur).
+          if (fullResponse.trim().length === 0) {
+            if (!emptyRetried) {
+              emptyRetried = true;
+              // Seule la température change : prompt système, outils, messages et
+              // num_ctx restent identiques, Ollama relit tout depuis son cache.
+              temperature = Math.max(
+                baseTemperature + EMPTY_RETRY_TEMPERATURE_STEP,
+                EMPTY_RETRY_MIN_TEMPERATURE,
+              );
+              log.warn('Empty answer, retrying once', { runId, iteration, temperature });
+              iteration--; // sinon, à la dernière itération, la relance n'aurait pas lieu
+              continue;
+            }
+            log.warn('Empty answer after retry, giving up', { runId, iteration });
+            audit.completeRun(runId, 'error');
+            playbook?.record(taskType, approachSignature(usedTools), false);
+            // Le texte passe aussi en `token` : l'UI n'affiche pas le contenu
+            // d'une étape `error`, la bulle resterait vide.
+            yield { type: 'token', content: EMPTY_ANSWER_MESSAGE };
+            yield { type: 'error', content: EMPTY_ANSWER_MESSAGE, code: 'EMPTY_RESPONSE' };
+            return;
+          }
           // False alarm: we withheld content that turned out to be a genuine
           // answer, not a tool call. Surface it now so the UI isn't left blank.
-          if (!turn.streamedToUser && fullResponse.trim().length > 0) {
+          if (!turn.streamedToUser) {
             yield { type: 'token', content: fullResponse };
           }
           this.finalizeAnswer({

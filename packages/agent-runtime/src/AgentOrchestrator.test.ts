@@ -55,6 +55,8 @@ function makeHarness(opts: HarnessOptions = {}) {
     system?: string;
     tools?: unknown[];
     maxTokens?: number;
+    temperature?: number;
+    numCtx?: number;
   }> = [];
   const llm = {
     async *streamChat(params: (typeof llmCalls)[number]) {
@@ -444,6 +446,148 @@ describe('AgentOrchestrator — fins de run', () => {
     expect(last && 'code' in last ? last.code : undefined).toBe('MAX_ITERATIONS');
     expect(h.completeRun).toHaveBeenCalledWith(expect.any(String), 'max_iterations');
     expect(h.playbookRecord).toHaveBeenCalledWith(expect.any(String), 'echo', false);
+  });
+});
+
+// ─── Réponse vide : une relance, puis un message d'échec ────────────────────
+
+describe('AgentOrchestrator — réponse vide', () => {
+  // Ce que OllamaClient rend sur la ligne mesurée le 2026-11-05 : `content` vide,
+  // aucun `tool_calls`, `eval_count: 41`, `done_reason: stop`.
+  const EMPTY: StreamChunk[] = [{ type: 'done', totalTokens: 41 }];
+  const failure = (steps: AgentStep[]) => {
+    const [message, error] = steps.slice(-2);
+    return { message, error };
+  };
+
+  it('relance une fois et rend la réponse obtenue, comptée comme un succès', async () => {
+    const h = makeHarness({ turns: [EMPTY, [token('Voici la réponse.')]] });
+    const steps = await collect(h.orchestrator.process('nvidia ?', 'conv-1', CONFIG));
+
+    expect(steps).toEqual([
+      { type: 'token', content: 'Voici la réponse.' },
+      { type: 'done', content: 'Voici la réponse.' },
+    ]);
+    expect(h.llmCalls).toHaveLength(2);
+    expect(h.completeRun).toHaveBeenCalledTimes(1);
+    expect(h.completeRun).toHaveBeenCalledWith(expect.any(String), 'success', 'Voici la réponse.');
+    expect(h.recordTurn).toHaveBeenCalledWith(
+      'conv-1',
+      'qwen3:14b',
+      'nvidia ?',
+      'Voici la réponse.',
+    );
+    expect(h.playbookRecord).toHaveBeenCalledTimes(1);
+    expect(h.playbookRecord).toHaveBeenCalledWith(expect.any(String), expect.any(String), true);
+  });
+
+  it('la relance ne change que la température : le cache de prompt reste bon', async () => {
+    const h = makeHarness({
+      turns: [EMPTY, [token('ok')]],
+      warmFacts: ['- préfère les sources françaises'],
+    });
+    await collect(h.orchestrator.process('nvidia ?', 'conv-1', CONFIG));
+
+    const [first, retry] = h.llmCalls;
+    expect(first?.temperature).toBe(0.7);
+    expect(retry?.temperature).toBeCloseTo(0.9);
+    expect(retry?.system).toBe(first?.system);
+    expect(retry?.tools).toEqual(first?.tools);
+    expect(retry?.numCtx).toBe(first?.numCtx);
+    expect(retry?.maxTokens).toBe(first?.maxTokens);
+    // Rien d'ajouté à la conversation : le tour vide n'est pas rejoué au modèle.
+    expect(retry?.messages.map(m => m.role)).toEqual(['user']);
+  });
+
+  it('à température 0, la relance monte directement au plancher', async () => {
+    const h = makeHarness({ turns: [EMPTY, [token('ok')]] });
+    await collect(h.orchestrator.process('nvidia ?', 'conv-1', { ...CONFIG, temperature: 0 }));
+
+    expect(h.llmCalls.map(c => c.temperature)).toEqual([0, 0.7]);
+  });
+
+  it('encore vide : message en français dans la bulle, run en échec, rien de mémorisé', async () => {
+    const h = makeHarness({ withCache: true, turns: [EMPTY, EMPTY] });
+    const steps = await collect(h.orchestrator.process('nvidia ?', 'conv-1', CONFIG));
+
+    expect(h.llmCalls).toHaveLength(2);
+    expect(steps).toHaveLength(2);
+    const { message, error } = failure(steps);
+    // L'UI n'affiche que les tokens : l'étape `error` seule laisserait la bulle vide.
+    expect(message?.type).toBe('token');
+    expect(message && 'content' in message ? message.content : '').toContain(
+      "Je n'ai pas réussi à répondre",
+    );
+    expect(error).toEqual({
+      type: 'error',
+      content: message && 'content' in message ? message.content : '',
+      code: 'EMPTY_RESPONSE',
+    });
+
+    expect(h.completeRun).toHaveBeenCalledTimes(1);
+    expect(h.completeRun).toHaveBeenCalledWith(expect.any(String), 'error');
+    expect(h.playbookRecord).toHaveBeenCalledTimes(1);
+    expect(h.playbookRecord).toHaveBeenCalledWith(expect.any(String), '(réponse directe)', false);
+    expect(h.recordTurn).not.toHaveBeenCalled();
+    expect(h.rememberExchange).not.toHaveBeenCalled();
+    expect(h.cachePut).not.toHaveBeenCalled();
+  });
+
+  it('une réponse faite de blancs compte comme vide', async () => {
+    const h = makeHarness({ turns: [[token(' \n\n ')], [token('ok')]] });
+    const steps = await collect(h.orchestrator.process('nvidia ?', 'conv-1', CONFIG));
+
+    expect(h.llmCalls).toHaveLength(2);
+    expect(steps.at(-1)).toEqual({ type: 'done', content: 'ok' });
+  });
+
+  it("relance aussi après un outil, et signe l'approche en échec si c'est encore vide", async () => {
+    const h = makeHarness({ turns: [[nativeCall('echo', { x: 1 })], EMPTY, EMPTY] });
+    const steps = await collect(h.orchestrator.process('utilise echo', 'conv-1', CONFIG));
+
+    expect(h.llmCalls).toHaveLength(3);
+    expect(steps.at(-1)).toMatchObject({ type: 'error', code: 'EMPTY_RESPONSE' });
+    expect(h.playbookRecord).toHaveBeenCalledWith(expect.any(String), 'echo', false);
+  });
+
+  it('la température revient à la base après la relance, et il n’y en a qu’une par run', async () => {
+    const h = makeHarness({ turns: [EMPTY, [nativeCall('echo', { x: 1 })], EMPTY] });
+    const steps = await collect(h.orchestrator.process('utilise echo', 'conv-1', CONFIG));
+
+    expect(h.llmCalls).toHaveLength(3);
+    expect(h.llmCalls[2]?.temperature).toBe(0.7);
+    expect(steps.at(-1)).toMatchObject({ type: 'error', code: 'EMPTY_RESPONSE' });
+  });
+
+  it("la relance ne consomme pas d'itération : elle a lieu même à la dernière", async () => {
+    const h = makeHarness({ turns: [EMPTY, [token('ok')]] });
+    const steps = await collect(
+      h.orchestrator.process('nvidia ?', 'conv-1', { ...CONFIG, maxIterations: 1 }),
+    );
+
+    expect(steps.at(-1)).toEqual({ type: 'done', content: 'ok' });
+  });
+
+  it('un Stop pendant le tour vide ne relance pas', async () => {
+    const controller = new AbortController();
+    const h = makeHarness({ turns: [] });
+    let calls = 0;
+    (h.orchestrator as unknown as { deps: { llm: OllamaClient } }).deps.llm = {
+      // eslint-disable-next-line require-yield -- flux vide, coupé par le Stop
+      async *streamChat() {
+        calls++;
+        controller.abort();
+      },
+    } as unknown as OllamaClient;
+
+    const steps = await collect(
+      h.orchestrator.process('nvidia ?', 'conv-1', CONFIG, controller.signal),
+    );
+
+    expect(calls).toBe(1);
+    expect(steps).toEqual([]);
+    expect(h.completeRun).toHaveBeenCalledWith(expect.any(String), 'interrupted');
+    expect(h.playbookRecord).not.toHaveBeenCalled();
   });
 });
 
