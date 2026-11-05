@@ -415,11 +415,7 @@ async fn dispatch_agent_step(window: tauri::WebviewWindow, step: &Value) -> Resu
         "error" => {
             window.emit(
                 protocol::EVENT_CHAT_ERROR,
-                serde_json::json!({
-                    "conversationId": conv_id,
-                    "code": step.get("code").and_then(Value::as_str).unwrap_or("ERROR"),
-                    "message": step.get("content").and_then(Value::as_str).unwrap_or("Unknown error")
-                }),
+                chat_error_payload(step, conv_id, msg_id),
             )?;
         }
         "tool_start" | "tool_result" | "tool_error" | "tool_blocked" => {
@@ -439,6 +435,17 @@ async fn dispatch_agent_step(window: tauri::WebviewWindow, step: &Value) -> Resu
     }
 
     Ok(())
+}
+
+/// Payload de `chat:error` pour une étape `error` : `messageId` route le texte
+/// vers la bulle du run (`setError` de chatStore), `message` y est affiché tel quel.
+fn chat_error_payload(step: &Value, conv_id: &str, msg_id: &str) -> Value {
+    serde_json::json!({
+        "conversationId": conv_id,
+        "messageId": msg_id,
+        "code": step.get("code").and_then(Value::as_str).unwrap_or("ERROR"),
+        "message": step.get("content").and_then(Value::as_str).unwrap_or("Cause inconnue.")
+    })
 }
 
 /// Send a message to the agent runtime via stdin.
@@ -474,4 +481,37 @@ pub async fn send_permission_response(
         }),
     );
     send_to_agent(payload).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn chat_error_payload_porte_les_ids_et_le_texte() {
+        let step =
+            json!({ "type": "error", "content": "Limite atteinte", "code": "MAX_ITERATIONS" });
+
+        assert_eq!(
+            chat_error_payload(&step, "conv-1", "msg-1"),
+            json!({
+                "conversationId": "conv-1",
+                "messageId": "msg-1",
+                "code": "MAX_ITERATIONS",
+                "message": "Limite atteinte",
+            })
+        );
+    }
+
+    #[test]
+    fn chat_error_payload_garde_un_message_sans_code() {
+        // L'erreur de flux d'Ollama (Ollama arrêté) n'a pas de code.
+        let step = json!({ "type": "error", "content": "Ollama non disponible" });
+
+        let payload = chat_error_payload(&step, "conv-1", "msg-1");
+
+        assert_eq!(payload["code"], "ERROR");
+        assert_eq!(payload["message"], "Ollama non disponible");
+    }
 }

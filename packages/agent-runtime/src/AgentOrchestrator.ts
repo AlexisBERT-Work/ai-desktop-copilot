@@ -222,7 +222,11 @@ export class AgentOrchestrator {
       const message = err instanceof Error ? err.message : String(err);
       log.error('Run failed', { runId, error: message });
       this.deps.audit.completeRun(runId, 'error');
-      yield { type: 'error', content: `Erreur interne de l'agent : ${message}`, code: 'INTERNAL' };
+      yield {
+        type: 'error',
+        content: `Problème interne de l'agent : ${message}`,
+        code: 'INTERNAL',
+      };
     } finally {
       // Consommateur parti en cours de route : déroule les `finally` du run.
       await steps.return(undefined);
@@ -502,7 +506,7 @@ export class AgentOrchestrator {
       playbook?.record(taskType, approachSignature(usedTools), false);
       yield {
         type: 'error',
-        content: `Limite d'itérations atteinte (${maxIterations}). Réponse partielle disponible.`,
+        content: `Limite d'itérations atteinte (${maxIterations}) : la réponse est incomplète.`,
         code: 'MAX_ITERATIONS',
       };
     } finally {

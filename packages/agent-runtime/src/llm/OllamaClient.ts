@@ -235,7 +235,8 @@ export class OllamaClient {
       // An abort (Stop button / timeout) rejects reader.read(); stay silent so
       // the run ends cleanly instead of surfacing a scary error.
       if (!params.signal?.aborted) {
-        yield { type: 'error', error: err instanceof Error ? err.message : String(err) };
+        const cause = err instanceof Error ? err.message : String(err);
+        yield { type: 'error', error: `Connexion à Ollama perdue pendant la réponse (${cause}).` };
       }
     } finally {
       reader.releaseLock();

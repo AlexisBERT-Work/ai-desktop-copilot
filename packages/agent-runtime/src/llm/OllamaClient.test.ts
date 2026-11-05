@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { parseChatLine } from './OllamaClient';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { StreamChunk } from '@catdesk/shared-types';
+import { OllamaClient, parseChatLine } from './OllamaClient';
 
 describe('parseChatLine — flux NDJSON de /api/chat', () => {
   it('un token de contenu', () => {
@@ -36,5 +37,37 @@ describe('parseChatLine — flux NDJSON de /api/chat', () => {
     expect(parseChatLine('')).toEqual([]);
     expect(parseChatLine('   ')).toEqual([]);
     expect(parseChatLine('{"message":{"cont')).toEqual([]);
+  });
+});
+
+describe('streamChat — connexion coupée en pleine réponse', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('rend le texte déjà reçu, puis une erreur lisible dans la bulle', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode('{"message":{"content":"Bon"},"done":false}\n'),
+        );
+      },
+      pull(controller) {
+        controller.error(new TypeError('terminated')); // ce que rend fetch si Ollama meurt
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(body))),
+    );
+
+    const chunks: StreamChunk[] = [];
+    const client = new OllamaClient({ baseUrl: 'http://ollama.test' });
+    for await (const chunk of client.streamChat({ model: 'qwen3:14b', messages: [] })) {
+      chunks.push(chunk);
+    }
+
+    expect(chunks).toEqual([
+      { type: 'token', content: 'Bon' },
+      { type: 'error', error: 'Connexion à Ollama perdue pendant la réponse (terminated).' },
+    ]);
   });
 });

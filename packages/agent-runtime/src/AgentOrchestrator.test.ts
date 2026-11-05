@@ -402,7 +402,7 @@ describe('AgentOrchestrator — fins de run', () => {
     expect(steps).toEqual([
       {
         type: 'error',
-        content: "Erreur interne de l'agent : base illisible",
+        content: "Problème interne de l'agent : base illisible",
         code: 'INTERNAL',
       },
     ]);

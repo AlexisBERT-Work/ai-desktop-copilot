@@ -43,6 +43,11 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Fixed
 
+- **Agent errors stayed invisible.** With Ollama stopped, at the iteration limit or on an
+  internal failure, the chat showed an empty bubble and a generic status: `chat:error`
+  carried no `messageId` and the UI dropped its text. The message now appears in the
+  bubble, after any partial answer, which is kept. If the agent dies during a run, the
+  text goes to the bubble in progress.
 - **Anyone could publish a fake daily.** `publish_daily_if_missing`, the open RPC every
   CatDesk install uses to publish the standard batch, only checked the start of the
   title. With the public anon key, anyone could publish any title behind a valid prefix

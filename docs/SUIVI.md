@@ -8,7 +8,7 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-10-30.
+> Dernière mise à jour : 2026-11-05.
 
 ---
 
@@ -45,6 +45,27 @@ depuis juillet), sauf **Security Audit** (#25) : vert sur `dev` depuis la PR #28
 (zod 4, vitest 4, overrides ciblés), fusionnée dans cette branche le
 2026-10-30 avec #27 et #29 (publication des dailys durcie). Sur la PR #26, le
 job Rust échouait sur un cache sherpa-onnx incomplet : corrigé le 2026-10-12.
+
+## 2026-11-05 — Les erreurs de l'agent s'affichent dans la bulle
+
+Une étape `error` ne laissait qu'une bulle vide et le statut « Une erreur s'est
+produite » : le payload `chat:error` n'avait pas de `messageId`, et l'UI ignorait
+son texte. Tous les échecs de run passent maintenant par `setError` (`chatStore`).
+
+- **Le texte va dans la bulle du run**, sous la forme `**Erreur :** …`, à la suite
+  d'une réponse partielle qui reste en place.
+- **Agent mort pendant un run** (`AGENT_EXITED`) : le Rust ne connaît pas les ids,
+  le texte va dans la bulle en cours.
+- **Après un Stop ou la fin du run**, une erreur tardive ne change plus rien, comme
+  un token tardif : le statut reste « Interrompu ».
+- **Textes revus, puisqu'ils se lisent désormais** : `INTERNAL` ne bégaie plus
+  derrière « Erreur : », `MAX_ITERATIONS` ne promet plus de réponse partielle, et
+  une coupure d'Ollama en pleine réponse ne rend plus `terminated` seul.
+
+Vérifié sans `index.ts` (la presse n'est pas publiée) : vrais `StdinBridge` et
+`AgentOrchestrator`, port fermé à la place d'Ollama, puis étapes rejouées dans la
+vraie UI React. Le maillon Rust est couvert par `cargo test`, pas par ce parcours.
+Les erreurs ne sont pas lues à voix haute.
 
 ## 2026-10-09 — Dans l'app réelle : VRAM, mémoire, préchauffage
 
