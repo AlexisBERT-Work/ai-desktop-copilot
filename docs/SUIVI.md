@@ -8,11 +8,11 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-11-22.
+> Dernière mise à jour : 2026-12-02.
 
 ---
 
-## État actuel — 2026-11-21
+## État actuel — 2026-12-02
 
 **Branche de travail : `dev`.** Le 2026-11-21, les douze PR empilées depuis
 le 29/10 y sont entrées, chacune mise à jour avec `dev` et vérifiée (types,
@@ -26,13 +26,23 @@ entrées datées ci-dessous ; ce qui reste de chaque piste, dans
 `git switch dev`, puis la liste de ce que git ne transporte pas dans
 [CONTRIBUTING.md](../CONTRIBUTING.md#a-second-machine).
 
-**Contrôles d'après réponse** (`feat/garde-fous-reponse`, entrée du
-2026-11-20) : dans `dev` depuis le 2026-11-21 (#43). **En PR vers `dev`** :
-`feat/budget-sorties-outils` (#46, sorties d'outils à la taille de la fenêtre).
+**Le 2026-12-02, les dix PR suivantes y sont entrées** de la même façon, une
+à une, conflits réglés en gardant les deux côtés, chacune vérifiée (types,
+tests, `eval --selection`) puis l'ensemble (lint, format, Rust) : #46 (sorties
+d'outils à la taille de la fenêtre), #54 (mode oral), #51 (recherche web), #52
+(PPTX, XLSX, ODF), #53 (`inspect_file_leaks`), #44 (client MCP), #49 (fenêtres
+Windows), #50 (transformer la sélection), #42 (navigateur : accord par site,
+« à toi de jouer ») et #47 (veille, brief et Le Fil). Le catalogue compte
+**75 outils**. `parse_document` garde `start_page` (#46) avec les nouveaux
+formats (#52). Restent ouvertes : #45 (Plan F de la veille, vers
+`feat/veille-github`) ; la mise en commun des aides zip de #52 et #53 ; le banc
+complet avec `qwen3:14b` sur les points des Plans D et E.
 
-**Supabase est rétabli** (coupé le 2026-10-08, vérifié le 2026-10-09 :
-session anonyme, tables, RPC `publish_daily_if_missing`). Dernière daily
-publiée avant la coupure : 2026-08-31 ; la revue reprend au prochain lancement.
+**Supabase `catdesk-news` injoignable depuis le 2026-11-18** : son adresse
+ne se résout plus, et l'étape « Publier dans le fil » des workflows de veille
+et de récap échoue chaque nuit (mail et archive partent quand même). Les
+dailys de CatDesk visent la même base. À retrouver dans le tableau de bord
+Supabase : [AMELIORATIONS.md](AMELIORATIONS.md) § 0, point 10.
 
 **`master` = 0.2.0, pas encore publiée** (refonte d'août, voix, deux lignes de
 distribution, cycle de version). **On travaille sur `dev`**, qui ne bouge

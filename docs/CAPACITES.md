@@ -1,7 +1,7 @@
 # CE QUE CATDESK SAIT FAIRE
 
 > Document unique de référence sur les capacités de CatDesk.
-> À jour au **2026-11-22**. Inventaire basé sur les **72 outils du catalogue**
+> À jour au **2026-12-02**. Inventaire basé sur les **75 outils du catalogue**
 > enregistrés via
 > [registerTools.ts](../packages/agent-runtime/src/tools/registerTools.ts) et leurs
 > niveaux de risque dans
@@ -40,7 +40,7 @@ cloud.
 
 ```
 React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
-   → agent Node (boucle ReAct + 72 outils) → Ollama (LLM local) + sidecar Python (OCR)
+   → agent Node (boucle ReAct + 75 outils) → Ollama (LLM local) + sidecar Python (OCR)
 ```
 
 ---
@@ -311,7 +311,7 @@ cite par leur `path`. Le modèle n'en reçoit que 5, coupés à 800 caractères 
 
 CatDesk appelle les outils d'un **serveur MCP local que tu as déclaré**, sans
 qu'on écrive de TypeScript. Sans déclaration, rien ne change : aucun serveur
-n'est lancé, aucun outil n'est ajouté (les 71 outils du catalogue restent les
+n'est lancé, aucun outil n'est ajouté (les 75 outils du catalogue restent les
 mêmes).
 
 **Déclarer un serveur** : `mcp-servers.json` dans le dossier de données de
