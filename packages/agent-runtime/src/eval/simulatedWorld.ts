@@ -285,6 +285,17 @@ export function simulatedWorld(now: Date): SimulatedWorld {
       title: 'Lyon : le tramway T9 ouvre en mars',
       text: 'La nouvelle ligne de tramway T9 relie Vaulx-en-Velin à La Doua.',
     }),
+    read_video: ok({
+      titre: 'Comprendre les transformers en 12 minutes',
+      chaine: 'Science Étonnante',
+      date: '2026-11-15',
+      duree: '12:34',
+      langue: 'fr',
+      sousTitres: 'écrits',
+      lien: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      texte:
+        "Aujourd'hui on explique les transformers, l'architecture derrière les grands modèles de langage. Leur idée clé, c'est le mécanisme d'attention, qui pèse chaque mot par rapport aux autres.",
+    }),
     search_web: args => ({
       success: true,
       data: {

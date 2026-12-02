@@ -1,8 +1,11 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import {
+  PinnedBinaryLocator,
+  sha256File,
+  statFile,
+  type PinnedBinaryDeps,
+} from '../lib/pinnedBinary';
 import { runProcess, type RunProcessOptions } from '../lib/runProcess';
 import { createLogger } from '../logger';
 
@@ -74,10 +77,7 @@ export interface KensakuSearch {
   search(query: string, options: KensakuQuery): Promise<KensakuOutcome>;
 }
 
-export interface KensakuDeps {
-  candidates: () => string[];
-  stat: (path: string) => Promise<{ mtimeMs: number; size: number } | null>;
-  sha256: (path: string) => Promise<string>;
+export interface KensakuDeps extends PinnedBinaryDeps {
   run: (
     program: string,
     args: string[],
@@ -85,22 +85,9 @@ export interface KensakuDeps {
   ) => Promise<{ stdout: string; stderr: string }>;
 }
 
-async function sha256File(path: string): Promise<string> {
-  const hash = createHash('sha256');
-  for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
-  return hash.digest('hex');
-}
-
 const DEFAULT_DEPS: KensakuDeps = {
   candidates: () => kensakuCandidates(),
-  stat: async path => {
-    try {
-      const s = await stat(path);
-      return s.isFile() ? { mtimeMs: s.mtimeMs, size: s.size } : null;
-    } catch {
-      return null;
-    }
-  },
+  stat: statFile,
   sha256: sha256File,
   run: runProcess,
 };
@@ -166,16 +153,9 @@ function classifyFailure(error: unknown): { reason: KensakuSkip; detail: string 
   return { reason: 'failed', detail: `code ${String(code ?? '?')}${tail ? ` : ${tail}` : ''}` };
 }
 
-interface Verdict {
-  mtimeMs: number;
-  size: number;
-  version: string | null;
-}
-
 export class KensakuBackend implements KensakuSearch {
   private readonly deps: KensakuDeps;
-  /** Empreinte vérifiée par chemin, tant que date et taille ne bougent pas. */
-  private readonly verdicts = new Map<string, Verdict>();
+  private readonly locator: PinnedBinaryLocator;
   /** Raisons déjà journalisées : une fois chacune, tant qu'aucun appel ne réussit. */
   private readonly reported = new Set<string>();
   /** Le dernier appel a réussi (son passage est journalisé une fois). */
@@ -183,6 +163,7 @@ export class KensakuBackend implements KensakuSearch {
 
   constructor(deps: Partial<KensakuDeps> = {}) {
     this.deps = { ...DEFAULT_DEPS, ...deps };
+    this.locator = new PinnedBinaryLocator('kensaku-cli', KENSAKU_PINNED, this.deps);
   }
 
   /**
@@ -192,21 +173,7 @@ export class KensakuBackend implements KensakuSearch {
   async locate(): Promise<
     { path: string; version: string } | { skip: KensakuSkip; detail: string }
   > {
-    for (const path of this.deps.candidates()) {
-      const info = await this.deps.stat(path);
-      if (info === null) continue;
-      let verdict = this.verdicts.get(path);
-      if (verdict?.mtimeMs !== info.mtimeMs || verdict.size !== info.size) {
-        const digest = await this.deps.sha256(path).catch(() => '');
-        verdict = { ...info, version: KENSAKU_PINNED[digest.toLowerCase()] ?? null };
-        this.verdicts.set(path, verdict);
-      }
-      if (verdict.version === null) {
-        return { skip: 'untrusted', detail: `empreinte inconnue, non lancé : ${path}` };
-      }
-      return { path, version: verdict.version };
-    }
-    return { skip: 'absent', detail: 'kensaku-cli introuvable' };
+    return this.locator.locate();
   }
 
   async search(query: string, options: KensakuQuery): Promise<KensakuOutcome> {

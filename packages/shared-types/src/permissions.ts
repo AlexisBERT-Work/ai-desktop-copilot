@@ -341,6 +341,15 @@ export const DEFAULT_PERMISSION_CONFIG: PermissionConfig = {
       enabled: true,
       requiresConfirmation: false,
     },
+    // Sous-titres d'une vidéo YouTube (veille du 29/11) : une lecture, seule
+    // l'URL reconstruite de la vidéo sort, par un yt-dlp épinglé.
+    read_video: {
+      name: 'read_video',
+      description: "Lire les sous-titres d'une vidéo YouTube pour la résumer",
+      riskLevel: 'low',
+      enabled: true,
+      requiresConfirmation: false,
+    },
     fetch_tech_news: {
       name: 'fetch_tech_news',
       description: "Rassembler l'actu tech du jour (Hacker News, The Verge, TechCrunch, DEV.to…)",

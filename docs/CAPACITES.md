@@ -1,7 +1,7 @@
 # CE QUE CATDESK SAIT FAIRE
 
 > Document unique de référence sur les capacités de CatDesk.
-> À jour au **2026-12-02**. Inventaire basé sur les **75 outils du catalogue**
+> À jour au **2026-12-02**. Inventaire basé sur les **76 outils du catalogue**
 > enregistrés via
 > [registerTools.ts](../packages/agent-runtime/src/tools/registerTools.ts) et leurs
 > niveaux de risque dans
@@ -40,7 +40,7 @@ cloud.
 
 ```
 React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
-   → agent Node (boucle ReAct + 75 outils) → Ollama (LLM local) + sidecar Python (OCR)
+   → agent Node (boucle ReAct + 76 outils) → Ollama (LLM local) + sidecar Python (OCR)
 ```
 
 ---
@@ -231,6 +231,7 @@ Pas un outil de l'agent non plus : un raccourci de l'app (`core/selection.rs`),
 | ---------------------------------------------------------------------------------------------------------------- | -------------------- | :-----: |
 | Récupérer une page web (HTTP simple, détecte les SPA)                                                            | `read_webpage`       |   🟢    |
 | **Chercher sur le web sans clé** (Wikipédia, Hacker News, GitHub, Stack Overflow)                                | `search_web`         |   🟢    |
+| **Lire une vidéo YouTube** par ses sous-titres (titre, chaîne, date, texte)                                      | `read_video`         |   🟢    |
 | Naviguer une page JS/SPA (Playwright, Chrome/Edge système)                                                       | `browser_navigate`   | 🟠 → 🟡 |
 | Extraire le texte visible d'une page                                                                             | `browser_get_text`   |   🟢    |
 | Capture d'écran de la page                                                                                       | `browser_screenshot` |   🟢    |
@@ -257,6 +258,22 @@ une carte, un IBAN, un numéro de sécurité sociale, un e-mail ou un téléphon
 sont masqués avant l'envoi. Pas de moteur généraliste (Google, Bing, Brave
 demandent une clé, souvent payante) ; Reddit refuse tout accès sans OAuth
 (403), voir [LIMITES.md](LIMITES.md) § 4.
+
+**Vidéo YouTube par ses sous-titres** (veille du 29/11, Plan G point 3,
+2026-12-02). `read_video` rend le titre, la chaîne, la date, la durée et le
+texte des sous-titres d'une vidéo (`media/videoTranscript.ts`) : écrits par une
+personne si possible (français, puis anglais), sinon automatiques dans la
+langue d'origine. Les lignes répétées des sous-titres automatiques sont
+fusionnées, et le texte réduit ensuite à la place qui reste dans la fenêtre.
+Le travail est fait par **yt-dlp** (Unlicense), que tu poses toi-même
+(`powershell -File scripts/fetch-yt-dlp.ps1`) et que l'agent ne lance que si
+son empreinte SHA-256 est épinglée (`YTDLP_PINNED`), comme Kensaku. Seule
+l'URL de la vidéo part chez YouTube, reconstruite à partir de son identifiant
+(jamais une URL ou une option passée telle quelle) ; le Node de l'agent sert
+de moteur JavaScript à yt-dlp. Un échec est typé (`no_subtitles`, `blocked`,
+`not_found`, `absent`…) et dit au modèle que la vidéo n'a pas été lue, au lieu
+de lui laisser un résumé à vide ; `numberCheck` compte `read_video` parmi ses
+sources (un chiffre absent des sous-titres est annoté).
 
 **Navigateur en lecture seule** (par défaut, Réglages › Sécurité) : le navigateur
 de l'agent lit mais n'envoie rien — toute requête autre que GET/HEAD/OPTIONS est
@@ -311,7 +328,7 @@ cite par leur `path`. Le modèle n'en reçoit que 5, coupés à 800 caractères 
 
 CatDesk appelle les outils d'un **serveur MCP local que tu as déclaré**, sans
 qu'on écrive de TypeScript. Sans déclaration, rien ne change : aucun serveur
-n'est lancé, aucun outil n'est ajouté (les 75 outils du catalogue restent les
+n'est lancé, aucun outil n'est ajouté (les 76 outils du catalogue restent les
 mêmes).
 
 **Déclarer un serveur** : `mcp-servers.json` dans le dossier de données de

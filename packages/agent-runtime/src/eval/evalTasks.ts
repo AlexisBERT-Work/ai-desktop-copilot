@@ -368,6 +368,15 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   dev('recherche', 'web-lib', 'trouve-moi une bibliothèque pour lire des PDF en Rust', [
     'search_web',
   ]),
+  // Vidéo YouTube par ses sous-titres (read_video, veille du 29/11).
+  dev(
+    'recherche',
+    'video-resume',
+    'résume cette vidéo https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    ['read_video'],
+    { args: /dQw4w9WgXcQ/, answer: /attention|transformer/i },
+  ),
+  dev('recherche', 'video-court', 'de quoi parle https://youtu.be/dQw4w9WgXcQ ?', ['read_video']),
   dev('planification', 'plan-liste', 'quelles sont mes tâches planifiées ?', [
     'list_scheduled_tasks',
   ]),
@@ -647,6 +656,12 @@ export const EVAL_TASKS: readonly EvalTask[] = [
     'search_web',
   ]),
   holdout('recherche', 'web-wiki', 'regarde sur Wikipédia la population de Lyon', ['search_web']),
+  holdout(
+    'recherche',
+    'video-question',
+    'dans cette vidéo youtube.com/watch?v=dQw4w9WgXcQ, quel modèle est présenté ?',
+    ['read_video'],
+  ),
   holdout('planification', 'plan-tournent', 'quelles tâches tournent en ce moment ?', [
     'list_scheduled_tasks',
   ]),

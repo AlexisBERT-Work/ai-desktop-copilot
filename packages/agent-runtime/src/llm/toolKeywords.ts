@@ -177,6 +177,8 @@ export const TOOL_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     'bibliothèque pour',
     'librairie pour',
   ],
+  // « youtube » et « youtu be » : ce qu'il reste d'un lien une fois normalisé.
+  read_video: ['youtube', 'youtu be', 'vidéo', 'video', 'sous-titres', 'transcription de la vidéo'],
   send_webhook_message: ['slack', 'discord', 'webhook', 'envoie sur', 'poste sur'],
   post_tech_news_discord: ['discord', 'publie', 'revue de presse'],
   call_api: ['api', 'endpoint', 'requête http', 'serveur', 'service en ligne'],

@@ -47,6 +47,7 @@ import { GenerateStandupTool } from './productivity/GenerateStandupTool';
 import { AnalyzeCodeStyleTool } from './productivity/AnalyzeCodeStyleTool';
 import { LoadProjectContextTool } from './productivity/LoadProjectContextTool';
 import { SemanticSearchTool } from './search/SemanticSearchTool';
+import { ReadVideoTool } from './web/ReadVideoTool';
 import { ReadWebpageTool } from './web/ReadWebpageTool';
 import { SearchWebTool } from './web/SearchWebTool';
 import { FetchTechNewsTool } from './web/FetchTechNewsTool';
@@ -217,6 +218,7 @@ export function registerCoreTools(
   // Web / presse / connecteurs
   register(new ReadWebpageTool());
   register(new SearchWebTool());
+  register(new ReadVideoTool());
   register(new FetchTechNewsTool());
   register(new SearchDailiesTool(localDailies, sharedDailies));
   register(new PostTechNewsDiscordTool(llm, defaultModel));
