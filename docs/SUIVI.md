@@ -216,6 +216,30 @@ fichier, rien ne change (71 outils). Doc : [CAPACITES.md](CAPACITES.md) § 3 bis
   testé de bout en bout contre un faux serveur Node), donc ni le premier token
   (seuil de la veille : +4 s au plus pour 2 outils) ni le banc complet.
 
+## 2026-11-21 — Fenêtres Windows par UI Automation (Plan E, point 2)
+
+Veilles du 15 et du 19/11, sur `feat/fenetres-uia`, coupée de `dev`. Deux
+outils (73 au catalogue), voir [CAPACITES.md](CAPACITES.md) § 1 :
+
+- **`read_window`** (🟢) lit une fenêtre par l'arbre d'accessibilité au lieu
+  d'une capture + OCR, ou liste les fenêtres ouvertes. Comble la lecture de
+  [LIMITES.md](LIMITES.md) § 1.
+- **`window_action`** (🟠, confirmation à chaque appel) : premier plan,
+  réduire, agrandir, restaurer, demande de fermeture (`WM_CLOSE`). Ni frappe ni
+  clic dans la fenêtre.
+
+L'appel natif est en Rust (`core/desktop.rs`), par un canal inverse ajouté au
+contrat IPC : l'agent émet `desktop.request`, le cœur valide, exécute, audite
+et répond par `desktop.response`. Crate `windows` 0.61 (Microsoft, MIT OR
+Apache-2.0) : déjà dans l'arbre par Tauri et WebView2, `Cargo.lock` ne gagne
+qu'une ligne. Essayé en vrai sur le poste (test `#[ignore]`
+`lit_les_fenetres_du_poste`) : liste des fenêtres, Bloc-notes lu en 0,13 s
+(27 éléments, texte du document compris), fermeture par `WM_CLOSE`, audit
+écrit. Banc de sélection : 3 tâches `dev` et 2 `holdout` ajoutées, `dev` sans
+raté (47/47 après rebase sur `dev`), `holdout` 38/44 (86 %). Une tâche
+existante élargie : `h-ecran-fenetre` (« regarde ma
+fenêtre… ») accepte désormais `read_window`, qui y répond aussi.
+
 ## 2026-11-20 — Garde-fous de réponse
 
 Plan A de l'analyse des rapports de veille du 6 au 20/11, sur la branche
