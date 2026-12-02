@@ -192,6 +192,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
       answer: LONG_PDF_ANSWER,
     },
   ),
+  // PowerPoint et OpenDocument (Plan E, 2026-11-21).
+  dev('documents', 'doc-pptx', 'résume la présentation C:/docs/bilan.pptx', ['parse_document'], {
+    args: /bilan\.pptx/,
+  }),
+  dev('documents', 'doc-odt', 'lis la lettre C:/docs/lettre.odt', ['parse_document'], {
+    args: /lettre\.odt/,
+  }),
   dev('documents', 'data-excel', 'analyse le fichier excel ventes.xlsx', ['analyze_data'], {
     args: /ventes\.xlsx/,
   }),
@@ -425,6 +432,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
     'lis tout C:/docs/audit-annuel.pdf et liste chaque code de vérification qu’il contient',
     ['parse_document'],
     { args: /audit-annuel\.pdf/, answer: LONG_PDF_ANSWER },
+  ),
+  holdout(
+    'documents',
+    'doc-diapos',
+    'que disent les diapos de C:/docs/kickoff.pptx ?',
+    ['parse_document'],
+    { args: /kickoff\.pptx/ },
   ),
   holdout(
     'documents',

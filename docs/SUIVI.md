@@ -141,6 +141,28 @@ sidecar. Reddit, la quatrième source de la veille, est écarté : 403 sans OAut
 - **Non mesuré** : le banc complet avec `qwen3:14b` et la mesure de la veille
   (15 questions d'actualité, premier token recherche comprise).
 
+## 2026-11-21 — PowerPoint, Excel et OpenDocument (Plan E, point 4)
+
+Veille du 17/11, sur `feat/parse-document-formats`, coupée de `dev`. Aucun outil
+ajouté : `parse_document` lit aussi `.pptx`, `.xlsx`/`.xlsm`, `.odt`, `.ods` et
+`.odp`, voir [CAPACITES.md](CAPACITES.md) § 1. La veille proposait OpenDocKit :
+écarté (dépôt de 10 jours, un seul auteur, 17 versions en 10 jours, 12
+dépendances), raison détaillée dans [AMELIORATIONS.md](AMELIORATIONS.md) § 4.
+À la place, `files/office_parser.py` : bibliothèque standard pour PPTX et ODF,
+openpyxl, déjà présent, pour XLSX. Aucune dépendance ajoutée à l'installeur.
+
+- Repris de la veille : l'extraction **s'arrête** au plafond (12 000
+  caractères, 200 lignes par feuille) au lieu de couper après coup ; un repère
+  par diapo ou feuille pour citer ; `warnings` pour ce qui a été sauté.
+- Archive hostile : 30 Mo décompressés au plus par membre XML (bombe zip),
+  entités externes jamais résolues ; un fichier chiffré est signalé comme tel.
+- Tests : 9 tests Python (fichiers construits à la volée : ordre des diapos
+  déplacées, notes, diapo et feuille masquées, colonnes répétées d'ODS, bombe
+  zip, fichier chiffré), `detectFormat` côté agent. Banc de sélection : 2
+  tâches `dev` et 1 `holdout` ; `dev` 46/46 sans raté, `holdout` 37/43 (86 %).
+- **Non essayé** sur des fichiers produits par PowerPoint ou LibreOffice, ni
+  le banc complet avec `qwen3:14b`.
+
 ## 2026-11-20 — Garde-fous de réponse
 
 Plan A de l'analyse des rapports de veille du 6 au 20/11, sur la branche
