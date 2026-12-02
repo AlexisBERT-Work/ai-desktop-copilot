@@ -70,21 +70,23 @@ describe('vttToText', () => {
 });
 
 describe('pickSubtitle', () => {
-  const manual = new Set(['en', 'de']);
   it('préfère les sous-titres écrits, en anglais si pas de français', () => {
-    const files = ['v.info.json', 'v.fr.vtt', 'v.en.vtt', 'v.en-orig.vtt'];
-    expect(pickSubtitle(files, manual)).toEqual({ file: 'v.en.vtt', language: 'en', manual: true });
+    expect(pickSubtitle(['de', 'en'], ['fr', 'en-orig'])).toEqual({ language: 'en', manual: true });
+    expect(pickSubtitle(['ar', 'fr-VCpDhaG5uF0'], [])).toEqual({
+      language: 'fr-VCpDhaG5uF0',
+      manual: true,
+    });
   });
-  it('sinon les automatiques dans la langue d’origine, pas une traduction', () => {
-    const files = ['v.fr.vtt', 'v.en-orig.vtt'];
-    expect(pickSubtitle(files, new Set())).toEqual({
-      file: 'v.en-orig.vtt',
+  it('sinon les automatiques dans la langue d’origine, jamais une traduction fr-xx', () => {
+    expect(pickSubtitle([], ['fr-ar', 'fr', 'en', 'en-orig'])).toEqual({
       language: 'en-orig',
       manual: false,
     });
+    expect(pickSubtitle([], ['fr-ar', 'de', 'fr'])).toEqual({ language: 'fr', manual: false });
   });
-  it('ignore le chat en direct ; rien → null', () => {
-    expect(pickSubtitle(['v.live_chat.vtt', 'v.info.json'], new Set())).toBeNull();
+  it('ignore le chat en direct et les clés étranges ; rien → null', () => {
+    expect(pickSubtitle(['live_chat'], [])).toBeNull();
+    expect(pickSubtitle(['fr.*'], ['$(x)'])).toBeNull();
   });
 });
 
@@ -97,6 +99,7 @@ describe('classifyYtDlpFailure', () => {
     ['ERROR: [youtube] x: Sign in to confirm your age', 'blocked'],
     ['ERROR: unable to download: HTTP Error 429: Too Many Requests', 'blocked'],
     ['ERROR: [youtube] x: Video unavailable', 'not_found'],
+    ['ERROR: [youtube] AAAAAAAAAAA: This video is unavailable', 'not_found'],
     ['ERROR: something odd', 'failed'],
   ])('%s', (stderr, reason) => expect(classifyYtDlpFailure(err(stderr)).reason).toBe(reason));
   it('délai dépassé', () => {
@@ -132,33 +135,55 @@ const INFO = JSON.stringify({
   automatic_captions: { 'fr-orig': [{}] },
 });
 
-function deps(over: Partial<VideoDeps> & { files?: Record<string, string> } = {}) {
-  const files = over.files ?? {
-    'v.info.json': INFO,
-    'v.fr.vtt': 'WEBVTT\n\n00:00.000 --> 00:01.000\nBonjour.',
-  };
+const VTT = ['WEBVTT', '', '00:00.000 --> 00:01.000', 'Bonjour.'].join('\n');
+
+const YTDLP_PATH = String.raw`C:\L\nd-yt-dlp\yt-dlp.exe`;
+const NODE_PATH = String.raw`C:\node\node.exe`;
+
+/**
+ * yt-dlp simulé : le premier appel écrit la fiche, le second la piste demandée
+ * par `--sub-langs` (si elle existe dans `tracks`).
+ */
+function deps(
+  over: Partial<VideoDeps> & { info?: string | null; tracks?: Record<string, string> } = {},
+) {
+  const info = over.info === undefined ? INFO : over.info;
+  const tracks = over.tracks ?? { fr: VTT };
+  const written: Record<string, string> = {};
   const removed: string[] = [];
   const d = {
-    candidates: () => ['C:\\L\\nd-yt-dlp\\yt-dlp.exe'],
+    candidates: () => [YTDLP_PATH],
     stat: vi.fn(async () => ({ mtimeMs: 1, size: 2 })),
     sha256: vi.fn(async () => PINNED),
-    run: vi.fn(async () => ({ stdout: '', stderr: '' })),
+    run: vi.fn(async (_program: string, args: string[]) => {
+      const langs = args[args.indexOf('--sub-langs') + 1];
+      if (args.includes('--write-info-json')) {
+        if (info !== null) written['v.info.json'] = info;
+      } else if (langs !== undefined) {
+        const lang = langs.replace(/^\^|\$$/g, '');
+        const vtt = tracks[lang];
+        if (vtt !== undefined) written[`v.${lang}.vtt`] = vtt;
+      }
+      return { stdout: '', stderr: '' };
+    }),
     makeTempDir: async () => 'TMP',
-    listDir: vi.fn(async () => Object.keys(files)),
+    listDir: vi.fn(async () => Object.keys(written)),
     readText: vi.fn(async (path: string) => {
-      const name = path.replace(/^TMP[\\/]/, '');
-      const text = files[name];
+      const text = written[path.replace(/^TMP[/\\]/, '')];
       if (text === undefined) throw new Error(`ENOENT ${path}`);
       return text;
     }),
     removeDir: vi.fn(async (dir: string) => {
       removed.push(dir);
     }),
-    nodePath: 'C:\\node\\node.exe',
+    nodePath: NODE_PATH,
     ...over,
   };
   return { d, removed };
 }
+
+const runArgs = (d: { run: unknown }, call: number) =>
+  ((d.run as ReturnType<typeof vi.fn>).mock.calls[call] as unknown as [string, string[]])[1];
 
 describe('VideoTranscriber', () => {
   it('lit les sous-titres écrits français et nettoie le dossier', async () => {
@@ -220,17 +245,41 @@ describe('VideoTranscriber', () => {
     expect(unknown.run).not.toHaveBeenCalled();
   });
 
-  it('pas de sous-titres : échec typé', async () => {
-    const { d } = deps({ files: { 'v.info.json': INFO } });
+  it('second appel : la fiche rechargée, une seule piste exacte, aucune URL', async () => {
+    const { d } = deps({
+      info: JSON.stringify({ automatic_captions: { 'fr-ar': [], 'en-orig': [] } }),
+      tracks: { 'en-orig': VTT },
+    });
+    const out = await new VideoTranscriber(d).transcribe(`https://youtu.be/${ID}`);
+    expect(out).toMatchObject({ ok: true, transcript: { language: 'en-orig', manual: false } });
+    const args = runArgs(d, 1);
+    expect(args).toEqual(expect.arrayContaining(['--load-info-json', '--write-auto-subs']));
+    expect(args[args.indexOf('--sub-langs') + 1]).toBe('^en-orig$');
+    expect(args).not.toContain('--');
+    expect(args.join(' ')).not.toContain('youtube.com');
+  });
+
+  it('pas de sous-titres : échec typé, sans second appel', async () => {
+    const { d } = deps({
+      info: JSON.stringify({ title: 'x', subtitles: {}, automatic_captions: {} }),
+    });
     expect(await new VideoTranscriber(d).transcribe(`https://youtu.be/${ID}`)).toMatchObject({
       ok: false,
       reason: 'no_subtitles',
     });
+    expect(d.run).toHaveBeenCalledTimes(1);
   });
 
-  it('yt-dlp en erreur sans rien écrit : raison tirée de son message, dossier nettoyé', async () => {
+  it('fiche illisible : échec typé', async () => {
+    const { d } = deps({ info: null });
+    expect(await new VideoTranscriber(d).transcribe(`https://youtu.be/${ID}`)).toMatchObject({
+      ok: false,
+      reason: 'failed',
+    });
+  });
+
+  it('yt-dlp en erreur sur la fiche : raison tirée de son message, dossier nettoyé', async () => {
     const { d, removed } = deps({
-      files: {},
       run: vi.fn(async () => {
         throw Object.assign(new Error('fail'), {
           stderr: 'ERROR: [youtube] x: Sign in to confirm you’re not a bot',
@@ -245,20 +294,21 @@ describe('VideoTranscriber', () => {
     expect(removed).toEqual(['TMP']);
   });
 
-  it('yt-dlp en erreur sur une langue mais sous-titres écrits : on les lit', async () => {
-    const { d } = deps({
-      run: vi.fn(async () => {
-        throw Object.assign(new Error('fail'), { stderr: 'ERROR: HTTP Error 429', code: 1 });
-      }),
-    });
+  it('piste choisie non écrite par yt-dlp : échec typé', async () => {
+    const { d } = deps({ tracks: {} });
     expect(await new VideoTranscriber(d).transcribe(`https://youtu.be/${ID}`)).toMatchObject({
-      ok: true,
+      ok: false,
+      reason: 'failed',
+      detail: 'piste fr non écrite',
     });
   });
 
   it('transcription très longue : coupée et signalée', async () => {
-    const long = `WEBVTT\n\n00:00.000 --> 00:01.000\n${'a'.repeat(MAX_TRANSCRIPT_CHARS + 50)}`;
-    const { d } = deps({ files: { 'v.info.json': INFO, 'v.fr.vtt': long } });
+    const long = `WEBVTT
+
+00:00.000 --> 00:01.000
+${'a'.repeat(MAX_TRANSCRIPT_CHARS + 50)}`;
+    const { d } = deps({ tracks: { fr: long } });
     const out = await new VideoTranscriber(d).transcribe(`https://youtu.be/${ID}`);
     expect(out.ok && out.transcript.truncated).toBe(true);
     expect(out.ok && out.transcript.text.length).toBe(MAX_TRANSCRIPT_CHARS);

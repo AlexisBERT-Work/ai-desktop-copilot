@@ -273,7 +273,16 @@ l'URL de la vidéo part chez YouTube, reconstruite à partir de son identifiant
 de moteur JavaScript à yt-dlp. Un échec est typé (`no_subtitles`, `blocked`,
 `not_found`, `absent`…) et dit au modèle que la vidéo n'a pas été lue, au lieu
 de lui laisser un résumé à vide ; `numberCheck` compte `read_video` parmi ses
-sources (un chiffre absent des sous-titres est annoté).
+sources (un chiffre absent des sous-titres est annoté). Deux appels à
+yt-dlp : la fiche de la vidéo, puis **une seule** piste choisie par l'agent
+(`--load-info-json`), car demander `fr.*` tirait des dizaines de traductions
+automatiques dont une finissait en 429. Essai réel du 2026-12-02
+(`packages/agent-runtime/scripts/video-bench.ts`, 13 liens) : 13/13 résultats
+attendus. Quatre vidéos à sous-titres écrits, quatre à automatiques
+seulement (dont une en anglais), deux sans sous-titres, deux identifiants
+inexistants et un autre site. Il faut de 5,5 à 6,3 s par vidéo. Une
+conférence de 2 h 12 est coupée à 120 000 caractères (~36 500 tokens), puis
+réduite à la fenêtre.
 
 **Navigateur en lecture seule** (par défaut, Réglages › Sécurité) : le navigateur
 de l'agent lit mais n'envoie rien — toute requête autre que GET/HEAD/OPTIONS est

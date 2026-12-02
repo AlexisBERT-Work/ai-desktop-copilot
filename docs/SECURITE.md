@@ -926,7 +926,9 @@ tiers que l'utilisateur pose lui-même (`scripts/fetch-yt-dlp.ps1`,
   modèle ne peut glisser ni option, ni playlist, ni autre site. Sans shell
   (`execFile`), `--ignore-config` (aucune configuration de l'utilisateur lue),
   `--skip-download` (aucun média téléchargé), dossier temporaire supprimé
-  après lecture.
+  après lecture. Le second appel recharge la fiche (`--load-info-json`) et ne
+  demande qu'une piste, dont la clé est vérifiée (`[\w-]+`) avant d'entrer
+  dans le motif `--sub-langs`.
 - **Ce qui sort** : l'URL de la vidéo, vers YouTube, sans cookie ni compte. Le
   Node de l'agent sert de moteur JavaScript à yt-dlp (`--js-runtimes`), aucun
   composant distant n'est autorisé (défaut de yt-dlp).

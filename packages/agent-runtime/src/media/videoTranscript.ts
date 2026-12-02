@@ -126,39 +126,56 @@ export function vttToText(vtt: string): string {
 }
 
 export interface SubtitleChoice {
-  file: string;
+  /** Clé de la piste dans la fiche (`fr`, `en-US`, `fr-orig`…). */
   language: string;
   manual: boolean;
 }
 
 /**
- * Le meilleur fichier `v.<langue>.vtt` : sous-titres écrits par une personne
- * (français, puis anglais, puis autre), sinon automatiques dans la langue
- * d'origine (`-orig`), sinon automatiques français ou anglais (souvent une
- * traduction machine).
+ * La piste à télécharger, choisie dans la fiche de la vidéo : sous-titres
+ * écrits par une personne (français, puis anglais, puis autre), sinon
+ * automatiques dans la langue d'origine (`-orig`), sinon automatiques `fr` ou
+ * `en` exactement. Une seule piste est demandée à YouTube : en réclamer
+ * plusieurs (`fr.*`) tirait des dizaines de traductions automatiques, dont
+ * une finissait en 429 et faisait tout échouer (essai réel du 2026-12-02).
  */
 export function pickSubtitle(
-  files: readonly string[],
-  manualLangs: ReadonlySet<string>,
+  manualLangs: readonly string[],
+  autoLangs: readonly string[],
 ): SubtitleChoice | null {
-  const subs = files.flatMap(file => {
-    const m = /^v\.(.+)\.vtt$/.exec(file);
-    return m?.[1] && m[1] !== 'live_chat' ? [{ file, language: m[1] }] : [];
-  });
-  const manual = subs.filter(s => manualLangs.has(s.language));
-  const auto = subs.filter(s => !manualLangs.has(s.language));
-  const first = (list: typeof subs, test: (lang: string) => boolean) =>
-    list.find(s => test(s.language));
-  const choice =
-    first(manual, l => l.startsWith('fr')) ??
-    first(manual, l => l.startsWith('en')) ??
-    manual[0] ??
-    first(auto, l => l.endsWith('-orig')) ??
-    first(auto, l => l.startsWith('fr')) ??
-    first(auto, l => l.startsWith('en')) ??
+  const usable = (l: string) => l !== 'live_chat' && TRACK_KEY.test(l);
+  const manual = manualLangs.filter(usable);
+  const auto = autoLangs.filter(usable);
+  const written =
+    manual.find(l => l === 'fr' || l.startsWith('fr-')) ??
+    manual.find(l => l === 'en' || l.startsWith('en-')) ??
+    manual[0];
+  if (written !== undefined) return { language: written, manual: true };
+  const automatic =
+    auto.find(l => l.endsWith('-orig')) ??
+    auto.find(l => l === 'fr') ??
+    auto.find(l => l === 'en') ??
     auto[0];
-  return choice ? { ...choice, manual: manualLangs.has(choice.language) } : null;
+  return automatic === undefined ? null : { language: automatic, manual: false };
 }
+
+/** Clés d'un dictionnaire de pistes de la fiche (`subtitles`, `automatic_captions`). */
+function trackKeys(value: unknown): string[] {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.keys(value)
+    : [];
+}
+
+/**
+ * Une clé de piste comme motif exact pour `--sub-langs`, qui lit une
+ * expression régulière. Les clés de YouTube ne contiennent que lettres,
+ * chiffres, `-` et `_` : une autre est écartée par `pickSubtitle`.
+ */
+function exactLang(language: string): string {
+  return `^${language}$`;
+}
+
+const TRACK_KEY = /^[\w-]+$/;
 
 export type VideoFailure =
   | 'absent'
@@ -215,7 +232,11 @@ export function classifyYtDlpFailure(error: unknown): { reason: VideoFailure; de
       detail: line || 'YouTube demande une connexion ou une vérification',
     };
   }
-  if (/video unavailable|has been removed|does not exist|http error 404|terminated/i.test(stderr)) {
+  if (
+    /video (?:is )?unavailable|has been removed|does not exist|http error 404|terminated/i.test(
+      stderr,
+    )
+  ) {
     return { reason: 'not_found', detail: line || 'vidéo introuvable' };
   }
   const code = errorField(error, 'code');
@@ -273,58 +294,70 @@ export class VideoTranscriber {
 
     const url = `https://www.youtube.com/watch?v=${id}`;
     const dir = await this.deps.makeTempDir();
+    const infoPath = join(dir, 'v.info.json');
+    // Sans shell (execFile), configuration de l'utilisateur ignorée, une
+    // seule vidéo, aucun média : la fiche d'abord, puis UNE piste choisie ici.
+    const common = [
+      '--ignore-config',
+      '--no-playlist',
+      '--skip-download',
+      '--no-progress',
+      '--js-runtimes',
+      `node:${this.deps.nodePath}`,
+      '-o',
+      join(dir, 'v.%(ext)s'),
+    ];
+    const opts = { timeoutMs: TIMEOUT_MS, maxBuffer: 2_000_000 };
     try {
-      // Sans shell (execFile), configuration de l'utilisateur ignorée, une
-      // seule vidéo, rien de téléchargé que les sous-titres et la fiche.
-      const args = [
-        '--ignore-config',
-        '--no-playlist',
-        '--skip-download',
-        '--no-progress',
-        '--write-info-json',
-        '--write-subs',
-        '--write-auto-subs',
-        '--sub-langs',
-        'fr.*,en.*,.*-orig',
-        '--sub-format',
-        'vtt',
-        '--js-runtimes',
-        `node:${this.deps.nodePath}`,
-        '-o',
-        join(dir, 'v.%(ext)s'),
-        '--',
-        url,
-      ];
       try {
-        await this.deps.run(located.path, args, { timeoutMs: TIMEOUT_MS, maxBuffer: 2_000_000 });
+        await this.deps.run(located.path, [...common, '--write-info-json', '--', url], opts);
       } catch (error) {
-        // yt-dlp sort en erreur quand UNE langue échoue (429 sur une
-        // traduction automatique) alors que d'autres sont là : on regarde.
-        const files = await this.deps.listDir(dir).catch((): string[] => []);
-        if (!files.includes('v.info.json') || !files.some(f => f.endsWith('.vtt'))) {
-          const { reason, detail } = classifyYtDlpFailure(error);
-          return { ok: false, reason, detail };
-        }
+        const { reason, detail } = classifyYtDlpFailure(error);
+        return { ok: false, reason, detail };
       }
 
-      const files = await this.deps.listDir(dir);
-      let info: Record<string, unknown> = {};
+      let info: Record<string, unknown>;
       try {
-        info = JSON.parse(await this.deps.readText(join(dir, 'v.info.json'))) as Record<
-          string,
-          unknown
-        >;
+        info = JSON.parse(await this.deps.readText(infoPath)) as Record<string, unknown>;
       } catch {
         return { ok: false, reason: 'failed', detail: 'fiche de la vidéo illisible' };
       }
-      const manualLangs = new Set(
-        Object.keys((info['subtitles'] as Record<string, unknown> | undefined) ?? {}),
+      const choice = pickSubtitle(
+        trackKeys(info['subtitles']),
+        trackKeys(info['automatic_captions']),
       );
-      const choice = pickSubtitle(files, manualLangs);
       if (choice === null) {
         return { ok: false, reason: 'no_subtitles', detail: 'aucun sous-titre, même automatique' };
       }
-      let text = vttToText(await this.deps.readText(join(dir, choice.file)));
+
+      // La fiche est rechargée (`--load-info-json`) : YouTube n'est plus
+      // interrogé que pour la piste choisie.
+      try {
+        await this.deps.run(
+          located.path,
+          [
+            ...common,
+            '--load-info-json',
+            infoPath,
+            choice.manual ? '--write-subs' : '--write-auto-subs',
+            '--sub-langs',
+            exactLang(choice.language),
+            '--sub-format',
+            'vtt',
+          ],
+          opts,
+        );
+      } catch (error) {
+        const { reason, detail } = classifyYtDlpFailure(error);
+        return { ok: false, reason, detail };
+      }
+
+      const subtitleFile = `v.${choice.language}.vtt`;
+      const files = await this.deps.listDir(dir).catch((): string[] => []);
+      if (!files.includes(subtitleFile)) {
+        return { ok: false, reason: 'failed', detail: `piste ${choice.language} non écrite` };
+      }
+      let text = vttToText(await this.deps.readText(join(dir, subtitleFile)));
       if (!text) {
         return { ok: false, reason: 'no_subtitles', detail: 'sous-titres vides' };
       }
