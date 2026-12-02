@@ -206,6 +206,20 @@ export function simulatedWorld(now: Date): SimulatedWorld {
     ocr_region: ok({ text: 'Total TTC : 1 284,50 €', confidence: 0.86 }),
     capture_screen: ok({ path: 'C:/Users/moi/AppData/Local/Temp/capture.png', width: 2560 }),
     parse_document: parseDocument,
+    inspect_file_leaks: ok({
+      fichier: 'devis.docx',
+      format: 'docx',
+      resume: '3 point(s) à vérifier, dont 2 élevé(s).',
+      constats: [
+        {
+          niveau: 'élevé',
+          quoi: 'Suivi des modifications',
+          detail: '4 modification(s) non acceptée(s) de Paul Durand',
+        },
+        { niveau: 'élevé', quoi: 'Commentaires', detail: '2 de Paul Durand' },
+        { niveau: 'moyen', quoi: 'Auteurs', detail: 'Claire Martin' },
+      ],
+    }),
     analyze_data: ok({
       rows: 120,
       columns: ['produit', 'prix', 'quantite'],

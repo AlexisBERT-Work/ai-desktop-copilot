@@ -199,6 +199,21 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   dev('documents', 'doc-odt', 'lis la lettre C:/docs/lettre.odt', ['parse_document'], {
     args: /lettre\.odt/,
   }),
+  // Ce qu'un fichier révèle avant d'être partagé (Plan E, 2026-11-21).
+  dev(
+    'documents',
+    'fuite-devis',
+    'je peux envoyer C:/docs/devis.docx sans risque ?',
+    ['inspect_file_leaks'],
+    { args: /devis\.docx/, answer: /paul|commentaire|modification/i },
+  ),
+  dev(
+    'documents',
+    'fuite-photo',
+    'est-ce que la photo C:/photos/plage.jpg contient ma position GPS ?',
+    ['inspect_file_leaks'],
+    { args: /plage\.jpg/ },
+  ),
   dev('documents', 'data-excel', 'analyse le fichier excel ventes.xlsx', ['analyze_data'], {
     args: /ventes\.xlsx/,
   }),
@@ -439,6 +454,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
     'que disent les diapos de C:/docs/kickoff.pptx ?',
     ['parse_document'],
     { args: /kickoff\.pptx/ },
+  ),
+  holdout(
+    'documents',
+    'fuite-pdf',
+    'quelles métadonnées traînent dans C:/docs/rapport.pdf avant que je le partage ?',
+    ['inspect_file_leaks'],
+    { args: /rapport\.pdf/ },
   ),
   holdout(
     'documents',

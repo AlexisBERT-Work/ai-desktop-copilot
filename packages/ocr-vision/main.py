@@ -144,6 +144,10 @@ def dispatch(method: str, params: dict) -> Any:
         case "files.parse_odf":
             return parse_office(params, "odf")
 
+        case "files.inspect_leaks":
+            from files.leak_inspector import inspect_file_leaks
+            return inspect_file_leaks(params["path"])
+
         case "files.analyze_data":
             return analyze_data(params)
 
