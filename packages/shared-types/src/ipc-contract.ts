@@ -24,6 +24,7 @@ export const TAURI_EVENTS = {
   voiceTranscript: 'voice:transcript',
   voiceLevel: 'voice:level',
   voiceDictation: 'voice:dictation',
+  selectionUpdate: 'selection:update',
 } as const;
 
 export type TauriEventName = (typeof TAURI_EVENTS)[keyof typeof TAURI_EVENTS];
@@ -43,6 +44,8 @@ export const RPC_METHODS = {
   settingsUpdate: 'settings.update',
   /** Réponse de l'hôte à une `desktop.request` de l'agent (lecture native : fenêtres). */
   desktopResponse: 'desktop.response',
+  selectionTransform: 'selection.transform',
+  selectionCancel: 'selection.cancel',
 } as const;
 
 export type RpcMethodName = (typeof RPC_METHODS)[keyof typeof RPC_METHODS];
@@ -58,6 +61,7 @@ export const RPC_NOTIFICATIONS = {
   pressLocalProgress: 'press.local.progress',
   /** L'agent demande à l'hôte une opération native (UI Automation) ; réponse : `desktop.response`. */
   desktopRequest: 'desktop.request',
+  selectionResult: 'selection.result',
 } as const;
 
 export type RpcNotificationName = (typeof RPC_NOTIFICATIONS)[keyof typeof RPC_NOTIFICATIONS];
