@@ -121,6 +121,26 @@ système, et une sortie qui tient n'est pas touchée.
 vraies sorties d'outils, elle ne retire que 12,4 % des tokens réels (seuil fixé :
 30 %), et rien sur la prose. Détail dans [AMELIORATIONS.md](AMELIORATIONS.md) § 4.
 
+## 2026-11-21 — Recherche web sans clé (Plan E, point 3)
+
+Veille du 13/11, sur `feat/recherche-web`, coupée de `dev`. Un outil (72 au
+catalogue), voir [CAPACITES.md](CAPACITES.md) § 2 : `search_web` (🟢)
+interroge en parallèle Wikipédia, Hacker News (Algolia), GitHub et Stack
+Overflow, quatre API publiques sans compte ni clé. Écrit en TypeScript dans
+l'agent (`search/webSearch.ts`, sur `lib/http`) plutôt que de reprendre le
+moteur Python de la veille : quatre appels GET n'avaient pas besoin du
+sidecar. Reddit, la quatrième source de la veille, est écarté : 403 sans OAuth.
+
+- **Sortie courte** : 10 résultats au plus, extraits de 160 caractères,
+  plafond de 4 500 caractères (~1 500 tokens). Essai réel sur trois requêtes :
+  330 à 460 ms pour les quatre sources, 1 683 à 2 836 caractères.
+- **La requête sort** : ses données personnelles sont masquées avant l'envoi
+  (`scanPersonalData`), et le résultat le signale.
+- **Banc de sélection** : 3 tâches `dev`, 2 `holdout` ; `dev` 47/47 sans raté,
+  `holdout` 38/44 (86 %), noyau seul sans outil 40/40 et 6/6.
+- **Non mesuré** : le banc complet avec `qwen3:14b` et la mesure de la veille
+  (15 questions d'actualité, premier token recherche comprise).
+
 ## 2026-11-20 — Garde-fous de réponse
 
 Plan A de l'analyse des rapports de veille du 6 au 20/11, sur la branche
