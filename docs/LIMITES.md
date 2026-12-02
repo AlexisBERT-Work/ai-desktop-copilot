@@ -174,8 +174,13 @@ aujourd'hui classé `critical`.
   300 pages (100 pour le rectangle noir).
 - **Sélecteur HTML de `read_webpage`** : naïf (le sélecteur `#id` s'arrête au
   premier `</`). Suffisant pour du texte simple, pas pour du parsing fin.
-- **Vision écran** : dépend de `minicpm-v` ; sans lui, `describe_screen` tombe en
-  panne silencieuse.
+- **Vision écran** : dépend de `minicpm-v`. Sans lui (absent, en échec, réponse
+  vide), `describe_screen` se replie depuis le 2026-12-02 sur le texte de
+  l'écran rangé par zones (OCR) et dit que les images, couleurs et icônes n'ont
+  pas été vues. Les zones sont une grille de 3 × 3 : un bouton au bord d'une
+  case peut tomber dans la voisine, et Tesseract perd parfois un accent
+  (« Accés », « Mise a jour »). Un texte clair sur fond foncé ou en très petits
+  caractères se lit moins bien.
 - **Pas de boucle plan→exécute** robuste pour les recherches longues
   (planification opt-in basique seulement).
 - **RAG hybride partiel** : la fusion dense + BM25 est implémentée dans

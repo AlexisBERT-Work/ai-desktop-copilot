@@ -169,7 +169,13 @@ def capture_and_ocr(params: dict) -> dict:
     active_only = params.get("activeWindowOnly", False)
 
     image = screenshot_mod.capture(region=region, active_window_only=active_only)
-    text, confidence = ocr_engine.read(image, language=params.get("language", "fra+eng"))
+    language = params.get("language", "fra+eng")
+    if params.get("layout"):
+        # Zones nommées (« en haut à droite ») pour un modèle qui ne voit pas
+        # l'image ; pas de capture renvoyée : personne ne la lit.
+        return ocr_engine.read_zones(image, language=language)
+
+    text, confidence = ocr_engine.read(image, language=language)
 
     return {
         "text": text,
