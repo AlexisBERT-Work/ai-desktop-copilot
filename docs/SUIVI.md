@@ -36,8 +36,9 @@ Windows), #50 (transformer la sélection), #42 (navigateur : accord par site,
 **75 outils**. `parse_document` garde `start_page` (#46) avec les nouveaux
 formats (#52). Le 2026-12-03, #45 (Plan F de la veille : écartés pour de
 bon, état des pistes, deux signaux anti-spam) est entrée dans
-`feat/veille-github`, d'où tourne la veille de nuit (`VEILLE_CODE_REF`), puis
-dans `dev`. Restent : la mise en commun des aides zip de #52 et #53 ; le banc
+`feat/veille-github`, puis dans `dev`, qui contient désormais toute la veille :
+la veille de nuit tourne depuis `dev` (`VEILLE_CODE_REF`) à partir du 2026-12-04.
+Restent : la mise en commun des aides zip de #52 et #53 ; le banc
 complet avec `qwen3:14b` sur les points des Plans D et E.
 
 **Supabase `catdesk-news` injoignable depuis le 2026-11-18** : son adresse
