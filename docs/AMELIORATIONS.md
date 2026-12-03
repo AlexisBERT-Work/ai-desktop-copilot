@@ -13,7 +13,7 @@
 
 ## 0. Ce qui bloque sur toi
 
-Douze choses restent ouvertes, et **aucune ne peut être faite sans toi** :
+Onze choses restent ouvertes, et **aucune ne peut être faite sans toi** :
 
 | #   | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Pourquoi c'est à toi                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,10 +27,9 @@ Douze choses restent ouvertes, et **aucune ne peut être faite sans toi** :
 | 8   | **Mesurer la dictée au micro** (PR #37, dans `dev`) — `node scripts/dictation-wer.mjs --sheet`, 20 phrases dans Bloc-notes, Word et Edge, puis le script sur chaque fichier et `--audit`.                                                                                                                                                                                                                                                                                                                            | Seuls ta voix et ton micro donnent le taux d'erreur (cible < 8 %) et la latence réelle (cible < 800 ms pour 5 s). Cas limites à essayer : focus changé pendant la transcription, champ mot de passe, appli en administrateur, bulle déjà en écoute, CatDesk en train de parler.                                                                                                                     |
 | 9   | **Mesurer le vocabulaire au micro** (PR #40, dans `dev`), depuis `apps/desktop/src-tauri` : `$env:CATDESK_DICTEE='C:\dictee'; cargo test feuille_de_dictee -- --ignored` écrit les deux feuilles. Interrupteur « Écrire les noms propres… » **coupé**, dicter dans Bloc-notes `feuille-noms.txt` (60 phrases) puis `feuille-phrases.txt` (100), une phrase par ligne, enregistrées en `noms.txt` et `phrases.txt` dans le même dossier. Puis `cargo test mesure_vocabulaire_sur_ma_dictee -- --ignored --nocapture`. | Le banc ne lit qu'avec deux voix de synthèse Piper (cible : +30 points de noms exacts, 1 % de faux remplacements au plus). Seule ta voix dit si ça tient. Le score compare avant et après sur **le même** enregistrement. Pour tes propres noms : copie en variante (« = ») ce que la voix écrit à leur place, jamais un mot courant, puis relance avec `$env:CATDESK_VOCABULAIRE='<ton fichier>'`. |
 | 10  | **Retrouver le projet Supabase `catdesk-news`** (`mpnpfbfjjkujiyeqrcwc`) dans le tableau de bord Supabase, et le réactiver s'il est en pause (ou dire sur quel compte il est).                                                                                                                                                                                                                                                                                                                                       | Son adresse ne se résout plus depuis le 2026-11-18 : la veille et le récap n'arrivent plus sur Le Fil (l'étape « Publier dans le fil » échoue chaque nuit ; mail et archive partent quand même). Les dailys de CatDesk visent la même base, écrite dans les exe installés : la restaurer vaut mieux qu'en recréer une. Le compte Supabase relié aux sessions ne la voit pas.                        |
-| 11  | **Trancher le GGUF qwen3:14b de 8,1 Gio** (banc du 2-3/12, détail en § 4 « Plan G ») : il tient entier sur la carte et répond nettement plus vite, mais le banc complet perd 2 tâches (115/132 contre 117). L'adopter = le publier comme modèle du bundle à la place de `qwen3:14b` ; le refuser = rien à faire. Le modèle est déjà dans ton Ollama sous `qwen3-14b-10g-81` pour l'essayer dans le chat.                                                                                                             | La règle était « seulement si le banc ne baisse pas » : elle n'est pas tenue, de peu. Les 4 tâches perdues (dont 3 de mémoire) sont les mêmes à 7,8 Gio, donc plutôt un vrai effet qu'un bruit. Le gain est le plus gros depuis la passe d'octobre : premier token médian 6,0 → 4,5 s, génération 12 → 26 tokens/s. C'est un arbitrage, pas une mesure de plus.                                     |
-| 12  | **Essayer l'écran par zones et un PDF scanné sur de vrais fichiers** (PR #55 et #56) : un courrier scanné et un relevé dans `parse_document`, une boîte de dialogue et Word sous `ocr_region` avec `layout: true`.                                                                                                                                                                                                                                                                                                   | Les bancs (`packages/ocr-vision/bench/`) n'ont lu que des documents et des écrans fabriqués. Seuls tes vrais fichiers et tes écrans (thème sombre, petites polices) disent si les seuils tiennent.                                                                                                                                                                                                  |
+| 11  | **Essayer l'écran par zones et un PDF scanné sur de vrais fichiers** (PR #55 et #56) : un courrier scanné et un relevé dans `parse_document`, une boîte de dialogue et Word sous `ocr_region` avec `layout: true`.                                                                                                                                                                                                                                                                                                   | Les bancs (`packages/ocr-vision/bench/`) n'ont lu que des documents et des écrans fabriqués. Seuls tes vrais fichiers et tes écrans (thème sombre, petites polices) disent si les seuils tiennent.                                                                                                                                                                                                  |
 
-Les points 1 à 5 forment le jalon **0.2.0** ci-dessous ; les points 6 à 12 ne
+Les points 1 à 5 forment le jalon **0.2.0** ci-dessous ; les points 6 à 11 ne
 dépendent d'aucune version.
 
 ---
@@ -464,7 +463,7 @@ rien à faire au milieu d'un journal.
     page dans `parse_document`, sans dépendance ajoutée. Banc : 0 page native
     sur 25 envoyée à l'OCR, 15/15 pages scannées lues, CER médian 3,2 %.
     Restent : une page à police sans table Unicode et sans image (il faudrait
-    pypdfium2), et un essai sur de vrais scans (§ 0, point 12).
+    pypdfium2), et un essai sur de vrais scans (§ 0, point 11).
   - **Écran lu par zones** (25/11, PR #56, empilée sur #55) : `ocr_region`
     `layout: true`, et repli de `describe_screen` sans `minicpm-v`. Au
     passage, `ocr_region` ne renvoie plus de base64 au modèle. Banc : 46/46
@@ -490,8 +489,18 @@ rien à faire au milieu d'un journal.
     Le chargement passe de 12 à 6,4 s. À 8,1 Gio, les tâches perdues sont
     `ecran-texte`, `mem-rappel`, `h-mem-allergie` et `h-skill-liste`, et les
     gagnées `none-joconde` et `none-repas`. Le 7,8 Gio mélange plus d'`iq4_xs`,
-    plus lent sous Vulkan : plus petit n'est pas plus rapide. Décision : § 0,
-    point 11.
+    plus lent sous Vulkan : plus petit n'est pas plus rapide. À 8,4 Gio
+    (4,88 bpw), il ne tient plus : 39/41 couches, 14 tok/s. Ollama ne laisse
+    qu'environ 8,07 Gio au modèle sur cette carte, le 8,1 Gio est le plus gros
+    qui tienne.
+
+    **Verdict (2026-12-03) : on garde `qwen3:14b`.** Les six tâches qui
+    changent, rejouées 5 fois à la température réelle : `mem-rappel` passe de
+    5/5 à 0/5, `ecran-texte` et `h-mem-allergie` de 2/5 à 0/5 ; seul
+    `none-joconde` gagne (0/5 → 5/5). La perte sur la mémoire est stable, pas
+    un bruit. Piste restante, non mesurée : une imatrix calibrée sur de vrais
+    tours de l'agent (prompt système, schémas d'outils, rappels de mémoire)
+    plutôt que sur les docs.
 
   - Déjà traités ailleurs : navigateur site par site (20/11, #42, fusionnée),
     recherche web sans URL (23/11, couverte par #51).
