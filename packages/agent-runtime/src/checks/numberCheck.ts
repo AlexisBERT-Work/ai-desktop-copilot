@@ -16,6 +16,7 @@ export const SOURCE_TOOLS: ReadonlySet<string> = new Set([
   'search_dailies',
   'get_market',
   'read_webpage',
+  'read_video',
   'browser_get_text',
   'parse_document',
   'analyze_data',

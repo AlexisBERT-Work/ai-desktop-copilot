@@ -908,3 +908,34 @@ sites ; l'accord par site ne relâche que celui qu'on regarde.
   aucune erreur), un vrai navigateur sur un serveur local (code 2FA, carte dans
   une iframe visible et pas dans une masquée, connexion ordinaire), la carte
   React et le relais Rust. Limites : [LIMITES.md](LIMITES.md) § 4.
+
+## Mise à jour 2026-12-02 — vidéo YouTube par ses sous-titres (veille du 29/11)
+
+`read_video` (`low`, comme `read_webpage`) lance **yt-dlp**, un exécutable
+tiers que l'utilisateur pose lui-même (`scripts/fetch-yt-dlp.ps1`,
+`agent-runtime/src/media/videoTranscript.ts`).
+
+- **Binaire épinglé** : lancé seulement si son SHA-256 figure dans
+  `YTDLP_PINNED` (relevé dans le `SHA2-256SUMS` de la release et recoupé avec
+  l'API GitHub). Le script vérifie la même empreinte avant d'installer, et un
+  test vérifie que les deux concordent. Même mécanisme que Kensaku, désormais
+  partagé (`lib/pinnedBinary.ts`).
+- **Pas d'argument venu du modèle** : seul l'identifiant de 11 caractères de
+  la vidéo est extrait du lien (hôtes YouTube connus), puis l'URL est
+  reconstruite (`https://www.youtube.com/watch?v=…`) et placée après `--`. Le
+  modèle ne peut glisser ni option, ni playlist, ni autre site. Sans shell
+  (`execFile`), `--ignore-config` (aucune configuration de l'utilisateur lue),
+  `--skip-download` (aucun média téléchargé), dossier temporaire supprimé
+  après lecture. Le second appel recharge la fiche (`--load-info-json`) et ne
+  demande qu'une piste, dont la clé est vérifiée (`[\w-]+`) avant d'entrer
+  dans le motif `--sub-langs`.
+- **Ce qui sort** : l'URL de la vidéo, vers YouTube, sans cookie ni compte. Le
+  Node de l'agent sert de moteur JavaScript à yt-dlp (`--js-runtimes`), aucun
+  composant distant n'est autorisé (défaut de yt-dlp).
+- **Ce qui entre** : les sous-titres, du texte tiers : 120 000 caractères au
+  plus, réduits ensuite à la fenêtre, puis `sanitizeToolOutput` comme toute
+  sortie d'outil (une consigne glissée dans des sous-titres est cadrée).
+- **Risque résiduel** : YouTube voit l'adresse IP du poste et la vidéo
+  demandée. Un yt-dlp compromis dans une release officielle serait lancé
+  après son ajout à la table : c'est pourquoi une version ne s'y ajoute
+  qu'après lecture de ses notes.
