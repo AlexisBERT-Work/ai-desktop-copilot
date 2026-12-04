@@ -8,7 +8,7 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-12-03.
+> Dernière mise à jour : 2026-12-04.
 
 ---
 
@@ -37,7 +37,11 @@ Windows), #50 (transformer la sélection), #42 (navigateur : accord par site,
 formats (#52). Le 2026-12-03, #45 (Plan F de la veille : écartés pour de
 bon, état des pistes, deux signaux anti-spam) est entrée dans
 `feat/veille-github`, puis dans `dev`, qui contient désormais toute la veille :
-la veille de nuit tourne depuis `dev` (`VEILLE_CODE_REF`) à partir du 2026-12-04.
+la veille de nuit tourne depuis `dev` (`VEILLE_CODE_REF`). Premier run le
+2026-12-04 : collecte, résumé, mail et archive passent ; seul Le Fil échoue
+(Supabase, plus bas). Le récap IA échouait dès le checkout depuis le
+2026-11-22, sans mail : `RECAP_CODE_REF` visait `feat/recap-ia-email`,
+supprimée. Repassé sur `dev` (qui a son code) le 2026-12-04.
 Restent : la mise en commun des aides zip de #52 et #53 ; le banc
 complet avec `qwen3:14b` sur les points des Plans D et E.
 
