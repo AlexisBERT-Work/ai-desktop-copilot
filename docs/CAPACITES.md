@@ -529,6 +529,16 @@ réponse finale, l'orchestrateur vérifie que :
   après `search_dailies`, `get_market`, `read_webpage`, `browser_get_text`,
   `parse_document`, `analyze_data` ou `read_email`. Sinon la réponse est
   **annotée**, jamais bloquée (un calcul du modèle n'est pas dans les sources) ;
+- les **citations** (passage de 4 mots ou plus entre « », “ ” ou " ") figurent
+  mot pour mot dans ces mêmes sources ou dans la demande (`checks/quoteCheck.ts`,
+  veille du 4/12, idée de FactPack, Plan H point H5). La comparaison ignore la
+  casse, les apostrophes, la ponctuation et les retours à la ligne. Elle tolère
+  une coquille ou un accord, pas un mot changé de plus. Une coupure (« […] »)
+  sépare la citation en morceaux vérifiés chacun ; le code est ignoré. Sinon la
+  réponse est **annotée** : « (Vérification : la citation « … » ne figure pas mot
+  pour mot dans les sources consultées, à vérifier.) ». Mesuré sur 8 articles de
+  presse réels (2026-12-11) : 368 recopies de 92 citations, aucune annotée à
+  tort ; 73 citations altérées (trois mots changés), toutes repérées ;
 - le prompt **tenait dans `num_ctx`** : au-delà, Ollama coupe sans erreur, et
   l'utilisateur en est prévenu.
 
