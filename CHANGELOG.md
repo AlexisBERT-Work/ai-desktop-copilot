@@ -264,6 +264,13 @@ Full audit and refactor of the whole repository, then a latency pass (branch
   (`paths`), both auto-approved, could read any folder on the disk.
 - **The audit log is redacted by key name**: IMAP passwords, GitHub/Notion/`call_api`
   tokens, SQL connection strings and webhook URLs were written in clear text.
+- **`run_sqlite` no longer touches files outside its database**: the `sqlite3` shell's
+  `readfile()`, `writefile()`, `edit()`, `fsdir()` and `load_extension()` passed the
+  read-only guard (the query starts with SELECT) and `-readonly` only protects the
+  database. The CLI now always runs with `-safe` (sqlite3 ≥ 3.37), and these functions,
+  `ATTACH` and `VACUUM INTO` are refused before it starts. `query_database` refuses
+  server-file functions (`pg_read_file`, `lo_export`, `load_file`, `INTO OUTFILE`…) in
+  read-only mode.
 - **`run_sqlite` refuses CLI dot-commands** (`.shell`, `.system`, `.output`…), which ran
   system commands behind a medium-risk tool, and `db_path` values starting with `-`.
 - **mathjs formulas are sandboxed**: `import`, `createUnit`, `evaluate`, `parse`,

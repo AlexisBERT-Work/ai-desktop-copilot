@@ -27,6 +27,71 @@ export function hasDotCommand(sql: string): boolean {
   return sql.split(/\r?\n/).some(line => line.trimStart().startsWith('.'));
 }
 
+/**
+ * Le code SQL seul, lu en une passe comme le fait SQLite : un littéral '…' est vidé
+ * (un mot dans une chaîne n'est pas un appel), un identifiant "…", […] ou `…` garde
+ * son nom sans ses délimiteurs, un commentaire devient un blanc. En une seule passe,
+ * un `--` dans une chaîne ne peut pas « commenter » la suite et y cacher un appel.
+ */
+export function sqlCodeOnly(sql: string): string {
+  return sql.replace(
+    /'(?:[^']|'')*'?|"((?:[^"]|"")*)"?|\[([^\]]*)\]?|`((?:[^`]|``)*)`?|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g,
+    (token, dq?: string, br?: string, bt?: string) => {
+      if (token.startsWith("'")) return "''";
+      const name = dq ?? br ?? bt;
+      return name !== undefined ? ` ${name} ` : ' ';
+    },
+  );
+}
+
+/**
+ * Fonctions SQL qui touchent au disque hors de la base. Le shell `sqlite3` fournit
+ * `readfile`, `writefile`, `edit`, `fsdir`, `zipfile`, et laisse `load_extension`
+ * ouvert : `SELECT writefile('…', '…')` commence par SELECT, passait la garde de
+ * lecture, et `-readonly` ne protège que la base, pas le disque. `-safe` en bloque
+ * une partie (pas `fsdir` ni `zipfile`) ; cette liste est la seconde barrière.
+ */
+const SQLITE_FILE_FUNCTIONS = [
+  'readfile',
+  'writefile',
+  'edit',
+  'fsdir',
+  'lsdir',
+  'load_extension',
+  'fts3_tokenizer',
+  'zipfile',
+  'zipfile_cds',
+  'sqlar_compress',
+  'sqlar_uncompress',
+] as const;
+
+const FILE_FUNCTION_CALL = new RegExp(`\\b(${SQLITE_FILE_FUNCTIONS.join('|')})\\s*\\(`, 'i');
+
+/**
+ * Ce qui, dans la requête, lit ou écrit un fichier hors de la base : un appel à une
+ * fonction fichier, `ATTACH` (n'importe quelle base du disque, hors liste blanche)
+ * ou `VACUUM INTO` (copie de la base vers n'importe quel chemin). Renvoie le motif
+ * trouvé, ou null. Refusé dans les deux modes, lecture comme écriture. Pur.
+ */
+export function sqliteFileAccess(sql: string): string | null {
+  const code = sqlCodeOnly(sql);
+  const call = FILE_FUNCTION_CALL.exec(code);
+  if (call?.[1]) return `${call[1].toLowerCase()}()`;
+  if (/\battach\b/i.test(code)) return 'ATTACH';
+  if (/\bvacuum\s+into\b/i.test(code)) return 'VACUUM INTO';
+  return null;
+}
+
+/** Le `sqlite3` installé ne connaît pas `-safe` (avant la 3.37). */
+function safeModeUnsupported(msg: string): boolean {
+  return /unknown option:?\s*-{1,2}safe/i.test(msg);
+}
+
+/** Refus du mode sûr du shell (`-safe`) : une fonction ou commande interdite. */
+function blockedBySafeMode(msg: string): boolean {
+  return /not authorized|prohibited in --safe mode|cannot run .* in safe mode/i.test(msg);
+}
+
 // Only SELECT / PRAGMA(read) / EXPLAIN / WITH…SELECT are considered read-only.
 export function isReadOnlyQuery(sql: string): boolean {
   // Strip comments and leading whitespace.
@@ -70,6 +135,12 @@ export class RunSqliteTool extends BaseTool<Args> {
         'Commandes point du CLI sqlite3 (.shell, .system, .import…) refusées : seul le SQL est permis.',
       );
     }
+    const fileAccess = sqliteFileAccess(query);
+    if (fileAccess) {
+      return this.fail(
+        `${fileAccess} refusé : run_sqlite ne lit et n'écrit que la base indiquée, aucun autre fichier.`,
+      );
+    }
     if (db_path.startsWith('-')) {
       return this.fail('db_path invalide (ne peut pas commencer par « - »).');
     }
@@ -85,8 +156,11 @@ export class RunSqliteTool extends BaseTool<Args> {
       return this.fail(`Base SQLite introuvable: ${db_path}`);
     }
 
-    // -readonly enforces it at the SQLite layer too, not just our guard.
-    const cliArgs = read_only ? ['-json', '-readonly', db_path, query] : ['-json', db_path, query];
+    // -safe : le shell refuse ATTACH, les fonctions fichier et load_extension, quoi
+    // que dise la garde ci-dessus. -readonly : la base elle-même, au niveau SQLite.
+    const cliArgs = read_only
+      ? ['-json', '-safe', '-readonly', db_path, query]
+      : ['-json', '-safe', db_path, query];
     try {
       const { stdout } = await runProcess('sqlite3', cliArgs, {
         maxBuffer: 8_000_000,
@@ -113,6 +187,16 @@ export class RunSqliteTool extends BaseTool<Args> {
       if (sqliteMissing(msg)) {
         return this.fail(
           'CLI `sqlite3` introuvable. Installe-le (winget install SQLite.SQLite) ou ajoute-le au PATH.',
+        );
+      }
+      if (safeModeUnsupported(msg)) {
+        return this.fail(
+          '`sqlite3` trop ancien : le mode sûr (-safe) demande la version 3.37 ou plus. Mets-le à jour (winget upgrade SQLite.SQLite).',
+        );
+      }
+      if (blockedBySafeMode(msg)) {
+        return this.fail(
+          `Refusé par le mode sûr de sqlite3 : seule la base indiquée est lisible. (${msg})`,
         );
       }
       return this.fail(`Erreur SQLite: ${msg}`);

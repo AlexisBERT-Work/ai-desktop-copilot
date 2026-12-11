@@ -908,3 +908,40 @@ sites ; l'accord par site ne relâche que celui qu'on regarde.
   aucune erreur), un vrai navigateur sur un serveur local (code 2FA, carte dans
   une iframe visible et pas dans une masquée, connexion ordinaire), la carte
   React et le relais Rust. Limites : [LIMITES.md](LIMITES.md) § 4.
+
+## Mise à jour 2026-12-11 — `run_sqlite` et les fichiers du disque (veille du 5/12)
+
+La veille du 5/12 (sqlguardllm) pointait les écritures cachées dans un `SELECT`.
+Vérifié : le CTE ou le `SELECT … INTO` qui écrit était déjà fermé par `-readonly`.
+Le vrai trou était ailleurs.
+
+- **Le trou.** Le shell `sqlite3` fournit des fonctions SQL qui touchent au disque :
+  `readfile()`, `writefile()`, `edit()`, `fsdir()`, `zipfile()`, et il laisse
+  `load_extension()` ouvert. `SELECT writefile('…/Startup/x.bat', '…')` commence par
+  SELECT : il passait la garde de lecture, et `-readonly` ne protège que la base,
+  pas le disque. `readfile()` lisait hors de la liste blanche des chemins, qui ne
+  vérifie que `db_path`, et `load_extension()` chargeait une DLL. L'outil est 🟡,
+  sans confirmation : accordé une fois, il ne redemandait plus.
+- **Correctif, deux barrières.** (1) Le CLI est toujours lancé en **mode sûr**
+  (`-safe`), en lecture comme en écriture : il refuse `ATTACH`, `readfile`,
+  `writefile`, `edit`, `load_extension` et `fts3_tokenizer`. Un `sqlite3` qui ne
+  connaît pas `-safe` (avant 3.37) est refusé, avec la commande de mise à jour.
+  (2) `sqliteFileAccess` refuse avant tout lancement ces fonctions, plus `fsdir`,
+  `zipfile` et `sqlar_*` (absents de la liste de `-safe`), ainsi que `ATTACH` et
+  `VACUUM INTO`, dans les deux modes. La requête est lue en une passe, comme SQLite :
+  un `--` dans une chaîne ne peut pas « commenter » la suite et y cacher un appel, et
+  un nom cité (`"writefile"(…)`, `[readfile](…)`) est reconnu.
+- **`query_database`**, en lecture seule : `serverFileAccess` refuse
+  `pg_read_file`, `lo_import`/`lo_export`, `dblink`, `load_file`, `INTO OUTFILE`/
+  `DUMPFILE`… Ils lisent ou écrivent un fichier du **serveur**, et une transaction
+  READ ONLY ne les arrête pas tous. La recherche se fait dans le texte brut et dans le
+  texte sans commentaires : MySQL accepte `\'` dans une chaîne, donc aucune lecture à
+  la SQLite n'est fiable ici. Un nom cité dans une chaîne fait refuser la requête,
+  ce qui va dans le sens sûr.
+- **Tests** : `RunSqliteTool.safe.test.ts` (garde, arguments passés au CLI,
+  messages), `QueryDatabaseTool.test.ts` (`serverFileAccess`), et
+  `RunSqliteTool.cli.test.ts` sur le vrai CLI : `writefile` échoue sans créer de
+  fichier, `readfile` échoue. Ce dernier est sauté quand `sqlite3` est absent, ce
+  qui est le cas sur le poste de développement au 2026-12-11.
+- **Pas repris** : le validateur sqlglot de la veille (dépendance Python au
+  sidecar) ; `-safe` ferme le trou sans dépendance.
