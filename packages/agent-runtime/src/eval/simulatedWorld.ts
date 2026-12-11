@@ -323,6 +323,11 @@ export function simulatedWorld(now: Date): SimulatedWorld {
     search_memory: ok({
       results: [{ content: 'Mon comptable s’appelle M. Durand.', score: 0.82 }],
     }),
+    forget_memory: ok({
+      forgotten: 'le code du portail',
+      erased: { memories: 1, facts: 0, past_exchanges: 2, cached_answers: 0 },
+      note: 'Ce sujet ne sera plus retenu ni rappelé. La conversation en cours le contient encore.',
+    }),
     list_scheduled_tasks: ok({
       tasks: [{ id: 'tache-1', name: 'Résumé actu du matin', schedule: 'daily', enabled: true }],
     }),

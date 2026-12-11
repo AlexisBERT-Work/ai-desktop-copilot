@@ -940,12 +940,14 @@ export class AgentOrchestrator {
       // Permission gate. Les chemins à vérifier sont ceux que l'OUTIL déclare
       // (pathArgs), pas une liste de clés devinée ici.
       const url = tools.targetUrl(toolCall.name, args);
+      const toolPreview = await tools.confirmationPreview(toolCall.name, args);
+      const preview = [notice, toolPreview].filter(p => p !== undefined).join(' ') || undefined;
       const permission = await permissions.check(
         {
           tool: toolCall.name,
           args,
           paths: tools.filesystemTargets(toolCall.name, args),
-          ...(notice !== undefined ? { preview: notice } : {}),
+          ...(preview !== undefined ? { preview } : {}),
           ...(url !== undefined ? { url } : {}),
           context: {
             conversationId: opts.conversationId,

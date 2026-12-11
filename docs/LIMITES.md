@@ -143,6 +143,14 @@ aujourd'hui classé `critical`.
   (moins précis). La mémoire hiérarchique **warm est implémentée** (WarmMemoryStore
   - FactExtractor + MemoryConsolidator, câblés dans `index.ts`) ; la couche
     _episodic_ structurée reste à faire.
+- **Oublier (`forget_memory`, 2026-12-11)** : la conversation en cours garde le
+  souvenir (ses messages sont déjà dans la fenêtre) ; c'est dans les suivantes
+  qu'il a disparu. Le critère est lexical, plus l'embedding s'il est là : une
+  reformulation sans mot commun n'est rattrapée qu'avec `nomic-embed-text`. Un
+  souvenir court (« Marc ») bloque tout ce qui contient ce mot, d'où la carte
+  de confirmation. Pas d'écran pour revoir la liste des souvenirs oubliés :
+  elle vit dans `forgotten.json`. Pas encore mesuré au banc avec `qwen3:14b`
+  (Ollama éteint le jour de l'essai).
 - **`search_web` n'est pas un moteur généraliste** : quatre sources publiques
   sans clé (Wikipédia, Hacker News, GitHub, Stack Overflow). Une question sur
   un commerce, un horaire, un prix ou une actualité locale ne trouve rien :

@@ -5,6 +5,7 @@ import { CONFIG } from '../config';
 import { OllamaClient } from '../llm/OllamaClient';
 import { MarketService } from '../market/MarketService';
 import { VectorStore } from '../memory/VectorStore';
+import { ForgetList } from '../memory/ForgetList';
 import { SkillStore } from '../skills/SkillStore';
 import { BaseTool, formatZodError } from '../tools/base/BaseTool';
 import { registerAutomationTools, registerCoreTools } from '../tools/registerTools';
@@ -61,6 +62,11 @@ export class SimulatedToolRegistry extends ToolRegistry {
       : { success: true, data: { ok: true } };
   }
 
+  /** Le banc ne lit aucune mémoire, même pour l'aperçu d'une confirmation. */
+  override async confirmationPreview(): Promise<string | undefined> {
+    return undefined;
+  }
+
   /** Rend les appels enregistrés depuis le dernier relevé, et remet le compteur à zéro. */
   takeCalls(): SimulatedCall[] {
     const calls = this.calls;
@@ -82,6 +88,7 @@ export function buildSimulatedRegistry(world: SimulatedWorld): SimulatedToolRegi
     {
       llm,
       vectorStore: new VectorStore(llm),
+      forgetList: new ForgetList(),
       market: new MarketService([]),
       skills: new SkillStore('banc-sans-skills'),
       localDailies: { list: () => [] },

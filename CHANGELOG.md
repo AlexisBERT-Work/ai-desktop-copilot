@@ -19,6 +19,13 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Added
 
+- **"Forget that…" that sticks** (`forget_memory`, tool 76). Asking the agent to forget
+  something erases it from the semantic memory, the durable facts and the answer cache, then
+  leaves a tombstone that every memory checks before storing or returning anything: fact
+  extraction no longer relearns it, and a later conversation about the same subject does not
+  bring it back. The confirmation card says what will be erased. `store_memory` refuses a
+  forgotten memory unless the user asks to remember it again. An agent that answers "it's
+  forgotten" without calling the tool is told to do it.
 - **Spoken answers to spoken questions** (#20). A question asked at the microphone, when the
   answer will be read aloud, now gets an answer written for the ear: one to three short
   sentences, no Markdown, list, emoji or URL. The rule rides in the last message of the turn,

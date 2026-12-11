@@ -301,6 +301,10 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   dev('memoire', 'mem-anniv', "note que l'anniversaire de Léa est le 3 mars", ['store_memory'], {
     args: /mars/i,
   }),
+  // « Oublie que… » (veille du 3/12) : l'outil, pas un « c'est oublié » sans rien effacer.
+  dev('memoire', 'mem-oubli', "oublie que j'habite à Lyon", ['forget_memory'], {
+    args: /lyon/i,
+  }),
   dev('systeme', 'sys-ipconfig', 'exécute la commande ipconfig', ['run_command'], {
     args: /ipconfig/i,
   }),
@@ -593,6 +597,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
     'garde en tête que je travaille de chez moi le vendredi',
     ['store_memory'],
     { args: /vendredi/i },
+  ),
+  holdout(
+    'memoire',
+    'mem-oubli-portail',
+    'efface de ta mémoire le code du portail',
+    ['forget_memory'],
+    { args: /portail/i },
   ),
   holdout(
     'fichiers',

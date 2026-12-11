@@ -54,6 +54,14 @@ export abstract class BaseTool<A = unknown> implements RegisteredTool {
     return undefined;
   }
 
+  /**
+   * Ce que la carte de confirmation doit dire en plus des arguments (ex. ce que
+   * forget_memory va effacer). Appelé avant le dialogue ; `undefined` : rien.
+   */
+  async confirmationPreview(_args: Record<string, unknown>): Promise<string | undefined> {
+    return undefined;
+  }
+
   /** Valeurs des `pathArgs` présentes dans des arguments bruts (avant validation). */
   filesystemTargets(args: Record<string, unknown>): string[] {
     const targets: string[] = [];
