@@ -366,9 +366,36 @@ Ce que fait CatDesk de chaque outil retenu :
   (par ex. `mcp-proxy` en `uvx`) avec le jeton HA dans son `env`, ce qui revient à lever
   la règle « aucun serveur distant » pour ce serveur-là : décision à prendre d'abord.
   N'exposer que 2 ou 3 outils (allumer, éteindre, état), en `high`.
-- **cua** (pilotage d'applis natives, MIT) : installer depuis les sources, sans le
-  script `irm | iex` ni `cua auth login`, puis déclarer son serveur MCP stdio avec 3 ou
-  4 outils au plus (le support Windows reste à vérifier, voir la veille du 19/11).
+- **Windows-MCP** (cliquer et taper dans les fenêtres, MIT, veille du 10/12, Plan H
+  point H3, 2026-12-11) : remplace la piste cua. Installé par
+  `uv tool install windows-mcp==0.9.1 --python 3.14` (version épinglée ; le dépôt
+  d'origine est `CursorTouch/Windows-MCP`, pas un projet Microsoft). Déclaration
+  prête : [`scripts/mcp-trial/windows-mcp.json`](../scripts/mcp-trial/windows-mcp.json),
+  à copier dans `mcp-servers.json`. Elle expose 6 des 21 outils (`Snapshot`, `Click`,
+  `Type`, `Scroll`, `Shortcut`, `WaitFor`), en `high`, et coupe la télémétrie du
+  serveur (`ANONYMIZED_TELEMETRY=false`, clé PostHog vide : sinon il envoie des
+  statistiques anonymes à PostHog). Jamais `PowerShell`, `FileSystem`, `Registry`,
+  `Process`, `App`, `Scrape` ni `Clipboard` : CatDesk a ses propres outils, mieux
+  gardés. Les descriptions disent au modèle que `label` est le **numéro** `[#N]` lu
+  par `Snapshot` (un entier) et `loc` un tableau `[x, y]` : avec le texte du bouton
+  ou `"(x,y)"`, chaque appel échouait.
+
+  **Mesure réelle, 5 scénarios** (`node scripts/mcp-trial/desktop-trial.mjs`, vrai
+  agent, vraies fenêtres) : taper dans le Bloc-notes, 12 × 7 dans la Calculatrice,
+  ouvrir Bluetooth dans les Paramètres, nommer un fichier dans « Enregistrer sous »,
+  cocher une case de la Table des caractères. Avec **`qwen3:8b`** (le modèle de ce
+  poste ; `qwen3:14b` n'y est pas téléchargé) : **0 sur 5**, deux passes. Le modèle
+  invente les numéros d'éléments au lieu de lire `Snapshot` (il essaie `#1`, `#2`…
+  `#10`), appelle `Snapshot` avec le mode navigateur (`use_dom`), et sur le
+  Bloc-notes écrit un faux appel `open_app` en texte. Une fois, il a annoncé
+  « 84 » sans qu'aucun clic n'ait abouti. Aucun clic n'a réussi : rien n'a été
+  modifié. Windows-MCP se met en retrait 10 s dès qu'il sent la souris ou le
+  clavier de l'utilisateur (`USER_CONTROL`), un bon garde-fou. **Verdict : pas
+  recommandé avec `qwen3:8b`.** À refaire avec `qwen3:14b` sur le poste cible
+  (`--model qwen3:14b`) ; sous 4 sur 5, la voie native reste la bonne
+  (`Invoke`/`ValuePattern` dans `core/desktop.rs`, sur les éléments déjà lus par
+  `read_window`, sans numéro à recopier).
+
 - **ffmpeg** : ffmpeg n'est pas embarqué (poids, licence selon la compilation). Un
   serveur MCP qui l'enveloppe se déclare comme les autres, avec un `maxOutputChars` bas
   et un `timeoutMs` long. Un argument nommé `input` n'est pas reconnu comme un chemin
