@@ -143,6 +143,9 @@ aujourd'hui classé `critical`.
   (moins précis). La mémoire hiérarchique **warm est implémentée** (WarmMemoryStore
   - FactExtractor + MemoryConsolidator, câblés dans `index.ts`) ; la couche
     _episodic_ structurée reste à faire.
+- **Cliquer dans les fenêtres (Windows-MCP, 2026-12-11)** : déclaration prête,
+  mais 0 sur 5 aux essais réels avec `qwen3:8b` (numéros d'éléments inventés,
+  faux appels en texte). Pas mesuré avec `qwen3:14b`. Voir CAPACITES § 3 bis.
 - **`search_web` n'est pas un moteur généraliste** : quatre sources publiques
   sans clé (Wikipédia, Hacker News, GitHub, Stack Overflow). Une question sur
   un commerce, un horaire, un prix ou une actualité locale ne trouve rien :

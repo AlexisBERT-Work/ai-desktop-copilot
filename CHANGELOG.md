@@ -19,6 +19,10 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Added
 
+- **Windows-MCP declaration and real-window trial** (`scripts/mcp-trial/`). A ready-to-copy
+  `mcp-servers.json` entry for Windows-MCP 0.9.1 (6 of its 21 tools, every call confirmed,
+  telemetry off), and a script that drives the real agent through five desktop tasks. Measured
+  with `qwen3:8b`: 0 of 5, so it is not recommended yet; to be measured with `qwen3:14b`.
 - **Spoken answers to spoken questions** (#20). A question asked at the microphone, when the
   answer will be read aloud, now gets an answer written for the ear: one to three short
   sentences, no Markdown, list, emoji or URL. The rule rides in the last message of the turn,
