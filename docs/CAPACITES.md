@@ -243,6 +243,18 @@ Pas un outil de l'agent non plus : un raccourci de l'app (`core/selection.rs`),
 `read_webpage` détecte une SPA (HTML lourd, texte quasi nul) et oriente
 automatiquement l'agent vers `browser_navigate` + `browser_get_text`.
 
+**Un post X depuis son lien** (veille du 11/12, Plan H point H2, 2026-12-11).
+x.com ne renvoie aucun texte à un GET simple. `read_webpage` reconnaît un lien
+de post (`x.com` ou `twitter.com`, `/<compte>/status/<id>`, `i/web/status`,
+`/photo/1`, paramètres compris) et le lit par l'API JSON publique de FxEmbed,
+sans compte ni clé (`lib/xPost.ts`). Il rend l'auteur, la date, le texte (celui
+d'un article X aussi), le post cité, le texte alternatif des images, la note de
+communauté, les compteurs, la suite du fil, et 20 réponses au plus (10 s'il y a
+un fil ou un article). Aucun outil en plus, donc rien de plus dans le prompt.
+Un post supprimé ou un compte protégé donne un échec net, jamais un résumé.
+Essai réel sur 20 liens : 19 posts rendus justes et un échec net sur le post
+inexistant, moins de 1,1 s par lien, 1 457 tokens au plus.
+
 **Recherche web sans clé** (veille du 13/11, Plan E point 3, 2026-11-21).
 `search_web` interroge en parallèle quatre API publiques et gratuites, sans
 compte ni clé : Wikipédia (français, repli anglais), Hacker News (Algolia,

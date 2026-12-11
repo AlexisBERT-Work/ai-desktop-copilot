@@ -143,6 +143,13 @@ aujourd'hui classé `critical`.
   (moins précis). La mémoire hiérarchique **warm est implémentée** (WarmMemoryStore
   - FactExtractor + MemoryConsolidator, câblés dans `index.ts`) ; la couche
     _episodic_ structurée reste à faire.
+- **Les posts X passent par un service tiers** (`read_webpage`, 2026-12-11) :
+  FxEmbed (`api.fxtwitter.com`), non officiel, peut tomber ou être bloqué par
+  X. L'agent le dit et propose le navigateur, sans résumer de mémoire.
+  L'identifiant du post lu part chez FxEmbed. Les réponses sont les 20
+  premières dans l'ordre de X, pas toutes. Un compte protégé n'est jamais
+  lisible. Pas encore mesuré : le résumé par `qwen3:14b` (Ollama éteint le
+  jour de l'essai).
 - **`search_web` n'est pas un moteur généraliste** : quatre sources publiques
   sans clé (Wikipédia, Hacker News, GitHub, Stack Overflow). Une question sur
   un commerce, un horaire, un prix ou une actualité locale ne trouve rien :

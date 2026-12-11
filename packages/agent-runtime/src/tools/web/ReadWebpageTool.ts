@@ -4,6 +4,7 @@ import { BaseTool } from '../base/BaseTool';
 import { jsonSchemaFrom } from '../base/zodSchema';
 import { extractBySelector, htmlToText } from '../../lib/readableText';
 import { BROWSER_USER_AGENT, httpRequest } from '../../lib/http';
+import { fetchXPost, parseXStatusUrl } from '../../lib/xPost';
 
 const argsSchema = z.object({
   url: z.string().min(1).describe('URL to fetch and extract text from'),
@@ -38,6 +39,14 @@ export class ReadWebpageTool extends BaseTool<Args> {
 
     if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
       return this.fail('Seuls les protocoles http et https sont supportés');
+    }
+
+    // x.com ne renvoie aucun texte à un GET simple : un lien de post passe par
+    // FxEmbed (lib/xPost), sans outil de plus dans le prompt.
+    const xStatusId = parseXStatusUrl(url);
+    if (xStatusId) {
+      const read = await fetchXPost(url, xStatusId);
+      return read.ok ? this.ok(read.post) : this.fail(read.message, { reason: read.reason });
     }
 
     let body: string;

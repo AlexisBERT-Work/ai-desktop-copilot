@@ -19,6 +19,12 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Added
 
+- **An X post can be read from its link** (`read_webpage`). x.com returns no text to a plain
+  request, so a post link (`x.com` or `twitter.com`) goes through FxEmbed's public JSON API,
+  with no account or key. The tool returns the author, date, text (including X articles),
+  quoted post, image descriptions, community note, counts, the rest of the thread and up to
+  20 replies. A deleted post or a protected account gives a clear failure. No new tool, so
+  the prompt does not grow. The post ID is sent to FxEmbed, an unofficial third party.
 - **Spoken answers to spoken questions** (#20). A question asked at the microphone, when the
   answer will be read aloud, now gets an answer written for the ear: one to three short
   sentences, no Markdown, list, emoji or URL. The rule rides in the last message of the turn,
