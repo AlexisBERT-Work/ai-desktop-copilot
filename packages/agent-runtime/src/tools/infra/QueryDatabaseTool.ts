@@ -56,6 +56,47 @@ export function isReadOnlyDbQuery(sql: string): boolean {
   return first === 'select' || first === 'with' || first === 'explain' || first === 'show';
 }
 
+/**
+ * Fonctions qui lisent ou écrivent un fichier **du serveur** (ou ouvrent une autre
+ * connexion), et passent pour une lecture : elles se glissent dans un SELECT, et une
+ * transaction READ ONLY ne les arrête pas toutes. Elles demandent des droits élevés,
+ * mais un compte trop large est courant en local.
+ */
+const SERVER_FILE_FUNCTIONS = [
+  'pg_read_file',
+  'pg_read_binary_file',
+  'pg_ls_dir',
+  'pg_stat_file',
+  'pg_file_write',
+  'lo_import',
+  'lo_export',
+  'dblink',
+  'dblink_exec',
+  'load_file',
+  'sys_exec',
+  'sys_eval',
+] as const;
+
+const SERVER_FILE_CALL = new RegExp(`\\b(${SERVER_FILE_FUNCTIONS.join('|')})\\b["\`]?\\s*\\(`, 'i');
+
+/**
+ * Accès aux fichiers du serveur dans une requête en lecture seule : un appel de
+ * `SERVER_FILE_FUNCTIONS` ou `INTO OUTFILE`/`DUMPFILE` (MySQL). Cherché dans le
+ * texte brut ET sans commentaires : MySQL accepte `\'` dans une chaîne, donc
+ * aucune lecture « à la SQLite » n'est fiable ici ; un nom cité dans une chaîne
+ * fait refuser la requête, ce qui va dans le sens sûr. Renvoie le motif, ou null. Pur.
+ */
+export function serverFileAccess(sql: string): string | null {
+  const noComments = sql.replace(/--[^\n]*|#[^\n]*/g, ' ').replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ');
+  for (const text of [sql, noComments]) {
+    const call = SERVER_FILE_CALL.exec(text);
+    if (call?.[1]) return `${call[1].toLowerCase()}()`;
+    const into = /\binto\s+(outfile|dumpfile)\b/i.exec(text);
+    if (into?.[1]) return `INTO ${into[1].toUpperCase()}`;
+  }
+  return null;
+}
+
 /** Resolve the dialect from an explicit value or a connection-string scheme. */
 export function detectDialect(
   connectionString: string | undefined,
@@ -113,6 +154,13 @@ export class QueryDatabaseTool extends BaseTool<Args> {
     if (!connectionString) {
       return this.fail(
         `Aucune connexion. Fournis connection_string ou définis ${dialect === 'postgres' ? 'PG_URL/DATABASE_URL' : 'MYSQL_URL/DATABASE_URL'}.`,
+      );
+    }
+
+    const fileAccess = read_only ? serverFileAccess(query) : null;
+    if (fileAccess) {
+      return this.fail(
+        `${fileAccess} refusé en lecture seule : cette requête lit ou écrit un fichier du serveur.`,
       );
     }
 
