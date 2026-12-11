@@ -195,6 +195,13 @@ export const DEFAULT_PERMISSION_CONFIG: PermissionConfig = {
       enabled: true,
       requiresConfirmation: false,
     },
+    forget_memory: {
+      name: 'forget_memory',
+      description: 'Oublier un souvenir (effacé et jamais réappris)',
+      riskLevel: 'medium',
+      enabled: true,
+      requiresConfirmation: true,
+    },
     analyze_stacktrace: {
       name: 'analyze_stacktrace',
       description: "Analyser une trace d'erreur (stacktrace) et en extraire la cause",

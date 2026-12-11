@@ -32,6 +32,7 @@ import { ConversationStore } from './memory/ConversationStore';
 import { VectorStore } from './memory/VectorStore';
 import { WarmMemoryStore } from './memory/WarmMemoryStore';
 import { FactExtractor } from './memory/FactExtractor';
+import { ForgetList } from './memory/ForgetList';
 import { MemoryConsolidator } from './memory/MemoryConsolidator';
 import { ConversationSummarizer } from './memory/ConversationSummarizer';
 import { Compactor } from './memory/Compactor';
@@ -112,6 +113,13 @@ async function main(): Promise<void> {
     : undefined;
   cache?.initialize();
 
+  // « Oublie que… » : pierres tombales consultées par chaque mémoire avant
+  // d'enregistrer ou de rendre un souvenir (forget_memory, veille du 3/12).
+  const forgetList = new ForgetList(llm);
+  forgetList.initialize();
+  vectorStore.setForgetFilter(forgetList);
+  cache?.setForgetFilter(forgetList);
+
   // ─── Bourse ────────────────────────────────────────────────
   // Créée avant le registre : les outils bourse en dépendent. Historique en
   // SQLite (B6) ; un échec n'est pas fatal, le marché reste en mémoire.
@@ -139,6 +147,9 @@ async function main(): Promise<void> {
     {
       llm,
       vectorStore,
+      forgetList,
+      warmStore,
+      cache,
       market,
       // `../skills` vaut packages/agent-runtime/skills en dev (src/..) et
       // resources/agent/skills une fois installé (dist/.., voir build-release.ps1).
@@ -179,7 +190,9 @@ async function main(): Promise<void> {
     activity,
     idleUnloader,
     // Extraction de faits et compaction : modèle capable requis (config.extractModel).
-    factExtractor: warmStore ? new FactExtractor(llm, CONFIG.extractModel, warmStore) : undefined,
+    factExtractor: warmStore
+      ? new FactExtractor(llm, CONFIG.extractModel, warmStore, forgetList)
+      : undefined,
     compactor: CONFIG.compaction
       ? new Compactor(db, new ConversationSummarizer(llm, CONFIG.extractModel))
       : undefined,

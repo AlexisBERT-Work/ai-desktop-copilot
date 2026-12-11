@@ -1,7 +1,7 @@
 # CE QUE CATDESK SAIT FAIRE
 
 > Document unique de référence sur les capacités de CatDesk.
-> À jour au **2026-12-02**. Inventaire basé sur les **75 outils du catalogue**
+> À jour au **2026-12-11**. Inventaire basé sur les **76 outils du catalogue**
 > enregistrés via
 > [registerTools.ts](../packages/agent-runtime/src/tools/registerTools.ts) et leurs
 > niveaux de risque dans
@@ -40,7 +40,7 @@ cloud.
 
 ```
 React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
-   → agent Node (boucle ReAct + 75 outils) → Ollama (LLM local) + sidecar Python (OCR)
+   → agent Node (boucle ReAct + 76 outils) → Ollama (LLM local) + sidecar Python (OCR)
 ```
 
 ---
@@ -311,7 +311,7 @@ cite par leur `path`. Le modèle n'en reçoit que 5, coupés à 800 caractères 
 
 CatDesk appelle les outils d'un **serveur MCP local que tu as déclaré**, sans
 qu'on écrive de TypeScript. Sans déclaration, rien ne change : aucun serveur
-n'est lancé, aucun outil n'est ajouté (les 75 outils du catalogue restent les
+n'est lancé, aucun outil n'est ajouté (les 76 outils du catalogue restent les
 mêmes).
 
 **Déclarer un serveur** : `mcp-servers.json` dans le dossier de données de
@@ -460,6 +460,7 @@ permettaient d'exécuter une commande système.
 | ----------------------------------------------------------------- | --------------- | :----: |
 | Rechercher en **mémoire** (sémantique ou repli mots-clés)         | `search_memory` |   🟢   |
 | **Stocker un fait en mémoire** persistante (tags, inter-sessions) | `store_memory`  |   🟡   |
+| **Oublier un souvenir** pour de bon (« oublie que… »), confirmé   | `forget_memory` |   🟡   |
 
 - VectorStore réel : embeddings Ollama (`nomic-embed-text`) + similarité cosinus
   en mémoire, persistance disque (`vectors.json`, écriture atomique). Les
@@ -473,6 +474,23 @@ permettaient d'exécuter une commande système.
   messages plus anciens et les faits durables de la mémoire tiède. Les tâches de
   fond (consolidation 6 h, évolution 24 h) font désormais leur première passe
   peu après le démarrage — elles n'atteignaient jamais leur premier tick.
+
+**« Oublie que… » qui tient** (veille du 3/12, Plan H point H4, 2026-12-11 ;
+idée de QuoteMem, aucun code repris). `forget_memory` efface ce qui parle du
+souvenir dans les trois mémoires : souvenirs posés et échanges indexés
+(`vectors.json`), faits durables (mémoire tiède, donc le prompt système) et
+cache des réponses. Il pose ensuite une **pierre tombale** (`forgotten.json`,
+`memory/ForgetList.ts`). Chaque mémoire la consulte avant d'enregistrer ou de
+rendre quelque chose : l'extraction de faits ne réapprend pas le souvenir, un
+nouvel échange qui en parle n'est pas indexé, et le cache ne le ressert pas.
+Sans appel au modèle : le texte touche le souvenir si 80 % de ses mots porteurs
+y figurent (racines de 5 lettres, sans accents), ou si l'embedding est proche
+(≥ 0,85). La carte de confirmation dit ce qui sera effacé (« 1 souvenir, 1 fait
+durable, 2 échanges passés, dont « habite à Lyon » »). `store_memory` refuse le
+souvenir oublié, sauf si l'utilisateur redemande de le retenir (`restore`), ce
+qui lève la pierre tombale. `claimCheck` relance l'agent qui répond « c'est
+oublié » sans avoir appelé l'outil. Banc : deux tâches (`mem-oubli`,
+`mem-oubli-portail`).
 
 ### 8 bis. Skills : ajouter une procédure par un simple fichier
 
