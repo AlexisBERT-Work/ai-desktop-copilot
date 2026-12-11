@@ -47,6 +47,7 @@ import {
   type ToolOutcome,
 } from './checks/claimCheck';
 import { figuresNotice, findUnsourcedFigures, SOURCE_TOOLS } from './checks/numberCheck';
+import { findUnsourcedQuotes, quotesNotice } from './checks/quoteCheck';
 import {
   contextUsage,
   messagesTokens,
@@ -677,14 +678,21 @@ export class AgentOrchestrator {
           const notices: string[] = [];
           if (claim) notices.push(claimNotice(claim));
           if (toolOutcomes.some(o => o.success && SOURCE_TOOLS.has(o.name))) {
-            const figures = findUnsourcedFigures(fullResponse, [
+            const sources = [
               input,
               turnContext,
               ...toolOutcomes.filter(o => o.success).map(o => o.content),
-            ]);
+            ];
+            const figures = findUnsourcedFigures(fullResponse, sources);
             if (figures.length > 0) {
               log.info('Unsourced figures', { runId, count: figures.length });
               notices.push(figuresNotice(figures));
+            }
+            // Citations (veille du 4/12, FactPack) : mêmes sources, même règle d'annotation.
+            const quotes = findUnsourcedQuotes(fullResponse, sources);
+            if (quotes.length > 0) {
+              log.info('Unsourced quotes', { runId, count: quotes.length });
+              notices.push(quotesNotice(quotes));
             }
           }
           if (overflowTokens !== undefined) notices.push(overflowNotice(overflowTokens, NUM_CTX));

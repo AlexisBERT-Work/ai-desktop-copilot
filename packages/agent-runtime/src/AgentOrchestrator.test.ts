@@ -862,6 +862,32 @@ describe("AgentOrchestrator — contrôles d'après réponse", () => {
     expect(h.llmCalls).toHaveLength(2); // aucune relance pour un chiffre
   });
 
+  it('citation absente des sources après read_webpage : réponse annotée, pas bloquée', async () => {
+    const h = makeHarness({
+      toolDefs: [{ name: 'read_webpage', description: 'Lit une page' }],
+      toolResult: {
+        success: true,
+        data: {
+          text: 'Le ministre a déclaré : « Nous ne lèverons aucun\nimpôt nouveau cette année. »',
+        },
+      },
+      turns: [
+        [nativeCall('read_webpage', { url: 'https://exemple.fr/a' })],
+        [
+          token(
+            'Le ministre a dit « nous ne lèverons aucun impôt nouveau cette année » puis « la dette sera remboursée en dix ans ».',
+          ),
+        ],
+      ],
+    });
+    const steps = await collect(h.orchestrator.process('résume cet article', 'conv-1', CONFIG));
+    const last = steps.at(-1);
+    const notice = last?.type === 'done' ? (last.content.split('(Vérification')[1] ?? '') : '';
+    expect(notice).toContain('« la dette sera remboursée en dix ans »');
+    expect(notice).not.toContain('impôt');
+    expect(h.llmCalls).toHaveLength(2);
+  });
+
   it('ne vérifie pas les chiffres quand aucun outil source n’a tourné', async () => {
     const h = makeHarness({
       turns: [[token('La racine carrée de 144 vaut 12, et 2,5 × 4 = 10.')]],
