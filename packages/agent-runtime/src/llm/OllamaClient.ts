@@ -45,6 +45,8 @@ interface ChatLine {
     tool_calls?: Array<{ id?: string; function: { name: string; arguments: unknown } }>;
   };
   done?: boolean;
+  /** Génération cassée en route : Ollama l'écrit dans le flux, statut HTTP 200 déjà parti. */
+  error?: string;
   eval_count?: number;
   prompt_eval_count?: number;
 }
@@ -82,6 +84,10 @@ export function parseChatLine(line: string): StreamChunk[] {
         },
       },
     });
+  }
+  if (data.error) {
+    chunks.push({ type: 'error', error: `Ollama a interrompu la génération (${data.error}).` });
+    return chunks;
   }
   if (data.done) {
     chunks.push({
@@ -236,15 +242,32 @@ export class OllamaClient {
         for (const line of lines) {
           for (const chunk of parseChatLine(line)) {
             yield chunk;
-            if (chunk.type === 'done') return;
+            if (chunk.type === 'done' || chunk.type === 'error') return;
           }
         }
       }
+
+      // Flux fermé. La dernière ligne peut être arrivée sans retour à la ligne ;
+      // sans `done`, la réponse est COUPÉE : le dire, sinon le texte partiel
+      // passe pour complet (chat, digests, faits extraits).
+      for (const chunk of parseChatLine(buffer + decoder.decode())) {
+        yield chunk;
+        if (chunk.type === 'done' || chunk.type === 'error') return;
+      }
+      if (params.signal?.aborted) return;
+      log.warn('Ollama stream closed before done', { model: params.model });
+      yield { type: 'error', error: 'Ollama a fermé la connexion avant la fin de la réponse.' };
     } catch (err) {
       // An abort (Stop button / timeout) rejects reader.read(); stay silent so
       // the run ends cleanly instead of surfacing a scary error.
       if (!params.signal?.aborted) {
-        yield { type: 'error', error: err instanceof Error ? err.message : String(err) };
+        const reason = err instanceof Error ? err.message : String(err);
+        yield {
+          type: 'error',
+          error: timeoutSignal.aborted
+            ? 'Délai dépassé avant la fin de la réponse.'
+            : `Connexion à Ollama perdue (${reason}).`,
+        };
       }
     } finally {
       reader.releaseLock();

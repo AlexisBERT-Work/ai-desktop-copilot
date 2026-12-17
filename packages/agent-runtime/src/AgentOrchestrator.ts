@@ -849,6 +849,11 @@ export class AgentOrchestrator {
       } else if (chunk.type === 'done') {
         promptTokens = chunk.promptTokens;
       } else if (chunk.type === 'error') {
+        // L'UI n'affiche pas le texte d'une étape `error` : la coupure se dit
+        // dans la réponse, à la suite de ce que l'utilisateur lit déjà.
+        if (streamedToUser) {
+          yield { type: 'token', content: `\n\n(Réponse interrompue : ${chunk.error})` };
+        }
         yield { type: 'error', content: chunk.error };
         return result(true);
       }
