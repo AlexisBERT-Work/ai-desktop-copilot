@@ -3,12 +3,15 @@ import ReactDOM from 'react-dom/client';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import App from './App';
 import { DashboardRoot } from './features/dashboard/DashboardRoot';
+import { ScreenRing } from './features/screen-ring/ScreenRing';
+import { readScreenRing, SCREEN_RING_LABEL_PREFIX } from './features/screen-ring/screenRingData';
 import { DictationPill } from './features/voice/DictationPill';
 import './styles/globals.css';
 
-// Trois fenêtres partagent ce bundle : la bulle IA ("main"), l'app Marchés &
-// News ("dashboard") et la pastille de dictée ("dictation-pill", créée par
-// Rust quand la dictée est activée). On choisit la racine selon le label.
+// Quatre sortes de fenêtres partagent ce bundle : la bulle IA ("main"), l'app
+// Marchés & News ("dashboard"), la pastille de dictée ("dictation-pill", créée
+// par Rust quand la dictée est activée) et l'anneau qui montre où cliquer
+// ("screen-ring-N", créé par Rust à la demande). Racine choisie par le label.
 let label = 'main';
 try {
   label = getCurrentWindow().label;
@@ -33,6 +36,9 @@ if (label === 'dashboard') {
 function rootFor(windowLabel: string) {
   if (windowLabel === 'dashboard') return <DashboardRoot />;
   if (windowLabel === 'dictation-pill') return <DictationPill />;
+  if (windowLabel.startsWith(SCREEN_RING_LABEL_PREFIX)) {
+    return <ScreenRing data={readScreenRing()} />;
+  }
   return <App />;
 }
 

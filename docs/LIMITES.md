@@ -10,12 +10,12 @@
 Ces actions n'existent ni comme outil, ni comme fiche de permission — l'agent ne
 peut pas les appeler, et rien n'est « à moitié câblé ».
 
-| Action manquante                         | Contournement actuel                                            |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| **Déplacer, redimensionner une fenêtre** | `window_action` : premier plan, réduire, agrandir, restaurer    |
-| **Cliquer ou taper dans une fenêtre**    | `browser_click` / `browser_type`, pour le navigateur uniquement |
-| **Supprimer un fichier**                 | volontairement absent                                           |
-| **Élever les privilèges (admin)**        | volontairement absent                                           |
+| Action manquante                         | Contournement actuel                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Déplacer, redimensionner une fenêtre** | `window_action` : premier plan, réduire, agrandir, restaurer                                 |
+| **Cliquer ou taper dans une fenêtre**    | `show_on_screen` montre où cliquer ; `browser_click` / `browser_type`, navigateur uniquement |
+| **Supprimer un fichier**                 | volontairement absent                                                                        |
+| **Élever les privilèges (admin)**        | volontairement absent                                                                        |
 
 **Fermer une fenêtre** et la **lire** sans capture sont comblés depuis le
 2026-11-21 (`read_window`, `window_action`, par UI Automation, voir
@@ -24,6 +24,11 @@ une appli qui ouvre « Enregistrer les modifications ? » attend la réponse de
 l'utilisateur, et une appli lancée en administrateur refuse la demande d'un
 processus normal (le message le dit). Une appli sans accessibilité ne rend
 presque rien à la lecture : repli `ocr_region`.
+
+`show_on_screen` ne montre que ce qui est **déjà visible** : pas une commande
+dans un menu fermé, ni un élément plus bas dans une page. Un nom porté par
+plusieurs éléments n'est pas montré. Si la fenêtre bouge pendant les 8 s,
+l'anneau reste où il était.
 
 Suppression de fichier et élévation de privilèges sont des **absences
 délibérées**, pas des trous à combler : le niveau de risque `critical` existe

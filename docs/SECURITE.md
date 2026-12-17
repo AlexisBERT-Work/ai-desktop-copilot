@@ -808,6 +808,25 @@ reste.
   la confirmation montre le nom demandé, pas la fenêtre trouvée. `close` reste
   une demande que l'appli peut refuser.
 
+### Montrer où cliquer (`show_on_screen`, 2026-12-17)
+
+Risque `low` : l'outil affiche un anneau et une phrase, sans souris ni clavier.
+
+- **Entrées validées côté Rust** : fenêtre comme ci-dessus, nom d'élément et
+  phrase de 120 caractères au plus, sans caractère de contrôle.
+- **Jamais sur CatDesk** : ses fenêtres ne sont pas éligibles, et un élément
+  qu'elles recouvrent est refusé. L'anneau ne peut donc pas désigner le bouton
+  « Autoriser » d'une demande de permission.
+- **La fenêtre de l'anneau** (`core/screen_ring.rs`) n'a **aucune** permission
+  Tauri (aucun fichier dans `capabilities/`), ne prend pas le focus, laisse
+  passer la souris et est exclue des captures d'écran. La phrase est posée comme
+  du texte, jamais comme du HTML, et signée « CatDesk : ».
+- **Audit** : `DESKTOP_SHOW_ON_SCREEN` (appli, nom de l'élément).
+- **Risque résiduel** : une consigne cachée dans une page peut pousser le modèle
+  à entourer un mauvais bouton. Le clic reste à l'utilisateur. Les noms rendus
+  quand l'élément manque viennent de la fenêtre lue : ils passent par
+  `sanitizeToolOutput`, comme toute sortie d'outil.
+
 ## Mise à jour 2026-11-21 — transformer le texte sélectionné (veille du 16/11)
 
 `Ctrl+Alt+T` copie la sélection d'**une autre application**, la fait réécrire
