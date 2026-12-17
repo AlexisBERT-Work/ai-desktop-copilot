@@ -18,6 +18,7 @@ import { ListDirTool } from './filesystem/ListDirTool';
 import { WriteFileTool } from './filesystem/WriteFileTool';
 import { RunCommandTool } from './system/RunCommandTool';
 import { OpenAppTool } from './system/OpenAppTool';
+import { AnalyzeStorageTool } from './system/AnalyzeStorageTool';
 import { AuditEnvTool } from './system/AuditEnvTool';
 import { InspectPortTool } from './system/InspectPortTool';
 import { KillProcessTool } from './system/KillProcessTool';
@@ -180,6 +181,7 @@ export function registerCoreTools(
   register(new WriteFileTool());
   register(new RunCommandTool());
   register(new OpenAppTool());
+  register(new AnalyzeStorageTool());
   register(new AuditEnvTool());
   register(new InspectPortTool());
   register(new KillProcessTool());

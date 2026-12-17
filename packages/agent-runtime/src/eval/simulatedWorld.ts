@@ -265,6 +265,29 @@ export function simulatedWorld(now: Date): SimulatedWorld {
       exitCode: 0,
       stdout: 'Adresse IPv4 : 192.168.1.42\nC: libre 214 Go\nWindows 11 Pro 26300',
     }),
+    analyze_storage: ok({
+      resume:
+        'C: 765,1 Go utilisés sur 952,8 Go, 187,7 Go libres. Les plus gros : Jeux Steam (217,4 Go), Applications installées (122,7 Go), Téléchargements (31,5 Go). Caches qui se recréent : 7,4 Go.',
+      vert_caches_qui_se_recreent: [
+        'Fichiers temporaires : 4,5 Go (à vider par Paramètres › Système › Stockage)',
+        'Caches des navigateurs (Edge, Chrome, Firefox) : 2,9 Go (à vider depuis le navigateur)',
+      ],
+      jaune_les_effacer_fait_perdre_des_donnees: [
+        'Jeux Steam : 217,4 Go (à désinstaller depuis Steam)',
+        'Téléchargements : 31,5 Go (à trier)',
+        'Corbeille : 11,4 Go (à regarder avant de la vider)',
+      ],
+      rouge_ne_pas_supprimer_a_la_main: [
+        'Applications installées : 122,7 Go (à désinstaller par Paramètres › Applications)',
+        "Modèles Ollama : 18,3 Go (l'IA locale de CatDesk : sans eux, il ne répond plus)",
+      ],
+      attention:
+        'Seuls les postes verts se vident sans perte. Effacer un poste jaune perd des données pour de bon, même dans AppData : ce ne sont pas des fichiers temporaires.',
+      autres_dossiers_mesures: '79,1 Go',
+      pas_mesure: '114,8 Go (Windows, dossiers protégés, autres comptes)',
+      nettoyage:
+        "Rien n'a été supprimé. CatDesk ne sait ni supprimer ni planifier un nettoyage : ne pas le proposer. L'utilisateur peut vider lui-même : Paramètres › Système › Stockage › Fichiers temporaires.",
+    }),
     load_skill: ok({
       name: 'revue-comparee',
       source: 'bundled',

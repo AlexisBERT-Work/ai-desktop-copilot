@@ -8,7 +8,7 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-12-04.
+> Dernière mise à jour : 2026-12-17.
 
 ---
 
@@ -70,6 +70,35 @@ depuis juillet), sauf **Security Audit** (#25) : vert sur `dev` depuis la PR #28
 (zod 4, vitest 4, overrides ciblés), fusionnée dans `refactor/audit-complet` le
 2026-10-30 avec #27 et #29 (publication des dailys durcie). Sur la PR #26, le
 job Rust échouait sur un cache sherpa-onnx incomplet : corrigé le 2026-10-12.
+
+## 2026-12-17 — Ce qui remplit le disque (Plan I, point 4)
+
+Outil **`analyze_storage`** (🟢), mesure dans `ocr-vision/files/storage_scan.py`.
+Détail : [CAPACITES.md](CAPACITES.md) § 7, exception à la liste blanche dans
+[SECURITE.md](SECURITE.md).
+
+- **Élargi par rapport au plan** : sans les dossiers d'applications, 317 Go sur
+  765 restaient invisibles sur le portable, dont 219 Go de jeux Steam.
+  `Program Files`, `ProgramData`, les jeux et la mémoire virtuelle sont ajoutés à
+  la liste figée. Corbeille en jaune, pas en vert : ce sont des fichiers de
+  l'utilisateur.
+- **Mesuré sur le portable** : 15,1 s, ~650 Go attribués sur 765 (24 s pour tout
+  finir). Parcours de disque déjà en mémoire ; pas mesuré juste après un
+  démarrage. Sortie : ~2 000 caractères.
+- **pnpm** : les liens physiques vers son cache sont comptés une fois. Lire le
+  nombre de liens coûte 0,3 ms par fichier : un échantillon par `.pnpm` tranche.
+- **Essai avec `qwen3:8b`** (vrai orchestrateur, vraie mesure, 5 manches) : outil
+  appelé pour **41 demandes neuves sur 50**, 8 sur 10 à la dernière (objectif : 9) ; 0 sur 15 témoins ; aucune suppression tentée. Les ratés sont surtout des
+  mots-clés absents, ajoutés au fur et à mesure.
+- **Forme du résultat revue deux fois** : avec une couleur par ligne, le modèle
+  conseillait d'effacer les jeux et disait des caches « rien à faire » ; puis que
+  le dossier de Docker se vide « sans perdre de données ». Postes rangés par
+  risque et phrase `attention` : plus vu ensuite, sauf pour la corbeille, dite
+  une fois sans perte.
+- **Reste** : sans appeler l'outil, le modèle a répondu « oui » à « je peux
+  supprimer les modèles Ollama ? » ; et il a écrit une fois « le ménage est
+  terminé » alors que rien n'avait été supprimé. Pas essayé : `qwen3:14b`, la
+  chaîne entière dans l'application.
 
 ## 2026-11-22 — Ce qu'un fichier révèle (Plan E, point 5)
 

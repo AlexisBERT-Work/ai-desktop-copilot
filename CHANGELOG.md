@@ -19,6 +19,12 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Added
 
+- **What is filling the disk** (`analyze_storage`, tool 76). In 15 seconds at most, CatDesk
+  measures a fixed list of known places (caches, temporary files, recycle bin, games,
+  applications, Ollama models) and the folders of the user profile, then sorts them: green
+  for caches that rebuild themselves, yellow for data that would be lost, red for what must
+  not be deleted by hand. Read-only: it never deletes, never returns a file name, and says how
+  much was not measured.
 - **Spoken answers to spoken questions** (#20). A question asked at the microphone, when the
   answer will be read aloud, now gets an answer written for the ear: one to three short
   sentences, no Markdown, list, emoji or URL. The rule rides in the last message of the turn,

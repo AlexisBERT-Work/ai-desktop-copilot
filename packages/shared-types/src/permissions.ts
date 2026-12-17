@@ -174,6 +174,15 @@ export const DEFAULT_PERMISSION_CONFIG: PermissionConfig = {
       enabled: true,
       requiresConfirmation: true,
     },
+    // Lecture seule, sans argument : le modèle ne désigne aucun chemin (SECURITE.md).
+    analyze_storage: {
+      name: 'analyze_storage',
+      description:
+        'Mesurer ce qui remplit le disque (tailles de dossiers seulement, rien n’est supprimé)',
+      riskLevel: 'low',
+      enabled: true,
+      requiresConfirmation: false,
+    },
     open_app: {
       name: 'open_app',
       description: 'Ouvrir une application',
