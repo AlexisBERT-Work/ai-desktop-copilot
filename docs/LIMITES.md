@@ -1,6 +1,6 @@
 # CE QUE CATDESK NE SAIT PAS (ENCORE) FAIRE
 
-> Pendant de [CAPACITES.md](CAPACITES.md). À jour au **2026-11-22**.
+> Pendant de [CAPACITES.md](CAPACITES.md). À jour au **2026-12-17**.
 > Liste honnête des bornes actuelles, pour ne pas survendre l'outil.
 
 ---
@@ -165,6 +165,14 @@ aujourd'hui classé `critical`.
   couleur du fond passent. Pas lus : les anciens `.doc`, `.xls` et `.ppt`,
   les archives zip, vidéos, sons et e-mails (`.eml`, `.msg`), et au-delà de
   300 pages (100 pour le rectangle noir).
+- **`analyze_storage` mesure, il ne vide rien** : ni cache, ni corbeille, ni
+  nettoyage planifié. Il s'arrête à 15 s : sur le portable (2,7 millions de
+  fichiers), ~650 Go mesurés sur 765, le reste annoncé. Juste après un
+  démarrage, moins (listes de dossiers pas encore en mémoire). Windows, les
+  autres comptes et les dossiers protégés ne sont pas mesurés ; seul le disque
+  de Windows est détaillé. Une bibliothèque Steam déplacée n'est pas reconnue.
+  Une application installée dans le profil compte dans « AppData ». `qwen3:8b`
+  répond parfois sans mesurer, et peut alors se tromper sur ce qui se supprime.
 - **Sélecteur HTML de `read_webpage`** : naïf (le sélecteur `#id` s'arrête au
   premier `</`). Suffisant pour du texte simple, pas pour du parsing fin.
 - **Vision écran** : dépend de `minicpm-v` ; sans lui, `describe_screen` tombe en

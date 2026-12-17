@@ -1,7 +1,7 @@
 # CE QUE CATDESK SAIT FAIRE
 
 > Document unique de référence sur les capacités de CatDesk.
-> À jour au **2026-12-02**. Inventaire basé sur les **75 outils du catalogue**
+> À jour au **2026-12-17**. Inventaire basé sur les **76 outils du catalogue**
 > enregistrés via
 > [registerTools.ts](../packages/agent-runtime/src/tools/registerTools.ts) et leurs
 > niveaux de risque dans
@@ -40,7 +40,7 @@ cloud.
 
 ```
 React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
-   → agent Node (boucle ReAct + 75 outils) → Ollama (LLM local) + sidecar Python (OCR)
+   → agent Node (boucle ReAct + 76 outils) → Ollama (LLM local) + sidecar Python (OCR)
 ```
 
 ---
@@ -311,7 +311,7 @@ cite par leur `path`. Le modèle n'en reçoit que 5, coupés à 800 caractères 
 
 CatDesk appelle les outils d'un **serveur MCP local que tu as déclaré**, sans
 qu'on écrive de TypeScript. Sans déclaration, rien ne change : aucun serveur
-n'est lancé, aucun outil n'est ajouté (les 75 outils du catalogue restent les
+n'est lancé, aucun outil n'est ajouté (les 76 outils du catalogue restent les
 mêmes).
 
 **Déclarer un serveur** : `mcp-servers.json` dans le dossier de données de
@@ -440,16 +440,27 @@ Ce que fait CatDesk de chaque outil retenu :
 
 ## 7. Système & infra (local)
 
-| Capacité                                                       | Outil(s)         | Risque |
-| -------------------------------------------------------------- | ---------------- | :----: |
-| Exécuter une **commande** PowerShell/CMD (sandbox)             | `run_command`    |   🟠   |
-| **Ouvrir une application** (nom, chemin ou app du PATH)        | `open_app`       |   🟠   |
-| Lister les **ports TCP** en écoute + processus liés            | `inspect_port`   |   🟢   |
-| **Tuer un processus** par PID                                  | `kill_process`   |   🟠   |
-| Lister les **conteneurs Docker** + logs                        | `docker_ps`      |   🟢   |
-| Contrôler Docker (start/stop/restart, compose up/down)         | `docker_control` |   🟠   |
-| Requêter une base **SQLite** locale (lecture seule par défaut) | `run_sqlite`     |   🟡   |
-| Requêter **PostgreSQL / MySQL** (SELECT, lecture seule)        | `query_database` |   🟠   |
+| Capacité                                                       | Outil(s)          | Risque |
+| -------------------------------------------------------------- | ----------------- | :----: |
+| Exécuter une **commande** PowerShell/CMD (sandbox)             | `run_command`     |   🟠   |
+| **Ouvrir une application** (nom, chemin ou app du PATH)        | `open_app`        |   🟠   |
+| **Voir ce qui remplit le disque** (tailles de dossiers)        | `analyze_storage` |   🟢   |
+| Lister les **ports TCP** en écoute + processus liés            | `inspect_port`    |   🟢   |
+| **Tuer un processus** par PID                                  | `kill_process`    |   🟠   |
+| Lister les **conteneurs Docker** + logs                        | `docker_ps`       |   🟢   |
+| Contrôler Docker (start/stop/restart, compose up/down)         | `docker_control`  |   🟠   |
+| Requêter une base **SQLite** locale (lecture seule par défaut) | `run_sqlite`      |   🟡   |
+| Requêter **PostgreSQL / MySQL** (SELECT, lecture seule)        | `query_database`  |   🟠   |
+
+**Ce qui remplit le disque** (`analyze_storage`, Plan I point 4, 2026-12-17) :
+place libre et quinze postes au plus, mesurés en 15 s (`files/storage_scan.py`).
+**Vert** : les caches qui se recréent (temporaires, mises à jour Windows
+téléchargées, navigateurs, npm, pnpm, pip). **Jaune** : les données, et tout ce
+qui est inconnu (jeux, Téléchargements, corbeille, dossiers du profil).
+**Rouge** : ce qui ne s'efface pas à la main (applications, modèles Ollama,
+mémoire virtuelle). Ce qui n'a pas été mesuré est annoncé avec sa taille. Rien
+n'est supprimé : l'outil dit où cliquer dans Windows. Il n'accepte aucun chemin
+([SECURITE.md](SECURITE.md)).
 
 `run_sqlite` refuse les dot-commands du CLI (`.shell`, `.output`…), qui
 permettaient d'exécuter une commande système.

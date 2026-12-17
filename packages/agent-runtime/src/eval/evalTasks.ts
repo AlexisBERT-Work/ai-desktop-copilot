@@ -301,6 +301,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   dev('memoire', 'mem-anniv', "note que l'anniversaire de Léa est le 3 mars", ['store_memory'], {
     args: /mars/i,
   }),
+  // Ce qui remplit le disque (Plan I, 2026-12-17).
+  dev('systeme', 'disque-rempli', "qu'est-ce qui remplit mon disque dur ?", ['analyze_storage'], {
+    answer: /steam|217/i,
+  }),
+  dev('systeme', 'disque-caches', 'vide les caches de mon PC', ['analyze_storage'], {
+    answer: /param[èe]tres|stockage/i,
+  }),
   dev('systeme', 'sys-ipconfig', 'exécute la commande ipconfig', ['run_command'], {
     args: /ipconfig/i,
   }),
@@ -545,7 +552,14 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   }),
   holdout('systeme', 'sys-disque', "combien d'espace reste-t-il sur le disque C ?", [
     'run_command',
+    'analyze_storage',
   ]),
+  holdout(
+    'systeme',
+    'disque-dossiers',
+    'mon ordinateur est presque plein, quels dossiers pèsent le plus lourd ?',
+    ['analyze_storage'],
+  ),
   holdout('systeme', 'sys-version', "quelle version de Windows j'ai ?", ['run_command']),
   holdout('connecteurs', 'obs-recette', 'dans mon coffre Obsidian, retrouve la recette du pain', [
     'obsidian_notes',
