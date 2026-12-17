@@ -227,6 +227,14 @@ export function simulatedWorld(now: Date): SimulatedWorld {
             },
           },
     window_action: ok({ action: 'close', fait: true }),
+    show_on_screen: args => ({
+      success: true,
+      data: {
+        element: `bouton « ${String(args['element'] ?? '')} »`,
+        actif: true,
+        affiche: "anneau visible 8 s ; rien n'a été cliqué, c'est à l'utilisateur de le faire",
+      },
+    }),
     parse_document: parseDocument,
     inspect_file_leaks: ok({
       fichier: 'devis.docx',

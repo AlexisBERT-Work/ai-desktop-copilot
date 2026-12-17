@@ -65,6 +65,7 @@ import { OcrRegionTool } from './screen/OcrRegionTool';
 import { DescribeScreenTool } from './screen/DescribeScreenTool';
 import { ReadWindowTool } from './screen/ReadWindowTool';
 import { WindowActionTool } from './screen/WindowActionTool';
+import { ShowOnScreenTool } from './screen/ShowOnScreenTool';
 import { TranscribeAudioTool } from './audio/TranscribeAudioTool';
 import { ParseDocumentTool } from './files/ParseDocumentTool';
 import { InspectFileLeaksTool } from './files/InspectFileLeaksTool';
@@ -236,6 +237,7 @@ export function registerCoreTools(
   register(new DescribeScreenTool(llm, visionModel));
   register(new ReadWindowTool());
   register(new WindowActionTool());
+  register(new ShowOnScreenTool());
   register(new TranscribeAudioTool());
   register(new ParseDocumentTool());
   register(new InspectFileLeaksTool());

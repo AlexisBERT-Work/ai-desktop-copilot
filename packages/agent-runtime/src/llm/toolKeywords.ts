@@ -205,6 +205,21 @@ export const TOOL_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     'minimise',
     'maximise',
   ],
+  show_on_screen: [
+    'montre moi où',
+    'montre moi le bouton',
+    'montre où',
+    'où cliquer',
+    'où je clique',
+    'où est ce que je clique',
+    'où est le bouton',
+    'où se trouve le bouton',
+    'je ne trouve pas le bouton',
+    'trouve pas le bouton',
+    'sur quoi cliquer',
+    'sur quel bouton',
+    'entoure',
+  ],
 
   // Documents
   parse_document: [

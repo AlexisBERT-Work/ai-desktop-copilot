@@ -1,7 +1,7 @@
 # CE QUE CATDESK SAIT FAIRE
 
 > Document unique de référence sur les capacités de CatDesk.
-> À jour au **2026-12-02**. Inventaire basé sur les **75 outils du catalogue**
+> À jour au **2026-12-17**. Inventaire basé sur les **76 outils du catalogue**
 > enregistrés via
 > [registerTools.ts](../packages/agent-runtime/src/tools/registerTools.ts) et leurs
 > niveaux de risque dans
@@ -40,7 +40,7 @@ cloud.
 
 ```
 React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
-   → agent Node (boucle ReAct + 75 outils) → Ollama (LLM local) + sidecar Python (OCR)
+   → agent Node (boucle ReAct + 76 outils) → Ollama (LLM local) + sidecar Python (OCR)
 ```
 
 ---
@@ -70,6 +70,7 @@ React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
 | **Décrire visuellement** l'écran (modèle multimodal `minicpm-v`)                   | `describe_screen`  |   🟢   |
 | **Lire une fenêtre** par l'accessibilité Windows, ou lister les fenêtres ouvertes  | `read_window`      |   🟢   |
 | **Fenêtre** au premier plan, réduite, agrandie, restaurée ou fermée (`WM_CLOSE`)   | `window_action`    |   🟠   |
+| **Montrer où cliquer** : un anneau et une phrase autour d'un élément, 8 s          | `show_on_screen`   |   🟢   |
 | **Transcrire un audio → texte** (Whisper local, auto-langue, filtre VAD)           | `transcribe_audio` |   🟢   |
 | **Parser un document** PDF (par pages) / DOCX / PPTX / XLSX / ODF / CSV → texte    | `parse_document`   |   🟢   |
 | **Analyser un tableau** (CSV/XLSX : agrégats, group-by, stats)                     | `analyze_data`     |   🟢   |
@@ -99,6 +100,15 @@ la lecture prend la première et signale les autres.
   caractères rendus, 3 s de parcours, 2 s par appel UI Automation (une appli
   figée ne bloque pas). Un champ mot de passe n'est jamais lu. Fenêtres
   éligibles : visibles, de premier niveau, jamais celles de CatDesk.
+- **Montrer où cliquer** (`show_on_screen`, Plan I point 3, 2026-12-17) :
+  « montre-moi où cliquer pour renommer un fichier » entoure le bouton et
+  affiche une phrase signée CatDesk, 8 s. L'utilisateur clique, CatDesk jamais.
+  L'élément est désigné par son **nom** (exact, puis début, puis mots
+  contenus). Absent, en double, hors de l'écran ou caché par une autre
+  fenêtre : rien ne s'affiche et l'outil dit pourquoi, avec les noms visibles
+  pour que le modèle se reprenne.
+- Une fenêtre se trouve aussi par le nom courant de son appli : « Microsoft
+  Word » désigne « Rapport.docx - Word ». Vaut pour les trois outils.
 - Ni frappe ni clic dans la fenêtre ([LIMITES.md](LIMITES.md) § 1). Une appli
   sans accessibilité (certains jeux, des applis Electron anciennes) ne rend
   presque rien : repli `ocr_region` ou `describe_screen`.
@@ -311,7 +321,7 @@ cite par leur `path`. Le modèle n'en reçoit que 5, coupés à 800 caractères 
 
 CatDesk appelle les outils d'un **serveur MCP local que tu as déclaré**, sans
 qu'on écrive de TypeScript. Sans déclaration, rien ne change : aucun serveur
-n'est lancé, aucun outil n'est ajouté (les 75 outils du catalogue restent les
+n'est lancé, aucun outil n'est ajouté (les 76 outils du catalogue restent les
 mêmes).
 
 **Déclarer un serveur** : `mcp-servers.json` dans le dossier de données de

@@ -232,6 +232,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   dev('ecran', 'fen-fermer', 'ferme la fenêtre de la calculatrice', ['window_action'], {
     args: /calc/i,
   }),
+  dev(
+    'ecran',
+    'montre-enregistrer',
+    'montre-moi où cliquer pour enregistrer dans le Bloc-notes',
+    ['show_on_screen'],
+    { args: /enregistrer|fichier/i },
+  ),
   dev('systeme', 'app-spotify', 'ouvre Spotify', ['open_app'], { args: /spotify/i }),
   dev('systeme', 'app-calc', 'lance la calculatrice', ['open_app'], { args: /calc/i }),
   dev('connecteurs', 'obs-projet', 'cherche dans mes notes Obsidian le projet Atlas', [
@@ -466,6 +473,13 @@ export const EVAL_TASKS: readonly EvalTask[] = [
   holdout('ecran', 'fen-spotify', 'mets la fenêtre Spotify au premier plan', ['window_action'], {
     args: /spotify/i,
   }),
+  holdout(
+    'ecran',
+    'montre-bouton',
+    'je ne trouve pas le bouton Imprimer dans Word, il est où ?',
+    ['show_on_screen', 'read_window'],
+    { args: /word/i },
+  ),
   holdout('ecran', 'ecran-erreur', "quel message d'erreur est écrit sur mon écran ?", SCREEN_TOOLS),
   holdout(
     'documents',
