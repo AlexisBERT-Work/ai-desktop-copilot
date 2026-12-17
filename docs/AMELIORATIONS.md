@@ -3,7 +3,7 @@
 > **Ce document répond à une seule question : que reste-t-il à faire ?**
 > Il existe pour que les contradictions et les manques **cessent d'être
 > implicites**. Rien ici n'est un bug bloquant : ce sont des décisions que
-> quelqu'un doit prendre, et des dettes assumées. À jour au 2026-12-11.
+> quelqu'un doit prendre, et des dettes assumées. À jour au 2026-12-17.
 >
 > Où en est le projet : [SUIVI.md](SUIVI.md) · ce que l'agent sait faire :
 > [CAPACITES.md](CAPACITES.md) · ce qu'il ne sait pas faire :
@@ -13,7 +13,7 @@
 
 ## 0. Ce qui bloque sur toi
 
-Treize choses restent ouvertes, et **aucune ne peut être faite sans toi** :
+Quatorze choses restent ouvertes, et **aucune ne peut être faite sans toi** :
 
 | #   | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Pourquoi c'est à toi                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,9 +29,10 @@ Treize choses restent ouvertes, et **aucune ne peut être faite sans toi** :
 | 10  | **Retrouver le projet Supabase `catdesk-news`** (`mpnpfbfjjkujiyeqrcwc`) dans le tableau de bord Supabase, et le réactiver s'il est en pause (ou dire sur quel compte il est).                                                                                                                                                                                                                                                                                                                                       | Son adresse ne se résout plus depuis le 2026-11-18 : la veille et le récap n'arrivent plus sur Le Fil (l'étape « Publier dans le fil » échoue chaque nuit ; mail et archive partent quand même). Les dailys de CatDesk visent la même base, écrite dans les exe installés : la restaurer vaut mieux qu'en recréer une. Le compte Supabase relié aux sessions ne la voit pas.                        |
 | 11  | **Essayer l'écran par zones et un PDF scanné sur de vrais fichiers** (PR #55 et #56) : un courrier scanné et un relevé dans `parse_document`, une boîte de dialogue et Word sous `ocr_region` avec `layout: true`.                                                                                                                                                                                                                                                                                                   | Les bancs (`packages/ocr-vision/bench/`) n'ont lu que des documents et des écrans fabriqués. Seuls tes vrais fichiers et tes écrans (thème sombre, petites polices) disent si les seuils tiennent.                                                                                                                                                                                                  |
 | 12  | **Télécharger Qwen4-35B-A3B, si tu le veux** (Ollama 0.40.21 ou plus) : vérifier d'abord la taille des tags sur la fiche Ollama (de l'ordre de 20 Go en Q4 pour 35 Md de paramètres), puis la mesure du Plan H.                                                                                                                                                                                                                                                                                                      | Gros téléchargement et place disque : ta décision. Les rapports se contredisent sur la VRAM (9,8 à 24 Go) ; seule une mesure sur la RX 6700 tranche.                                                                                                                                                                                                                                                |
-| 13  | **Installer Windows-MCP, si tu le veux** : `uv tool install windows-mcp` (version épinglée, Python 3.14+ et `uv` requis), puis les 10 tâches de la mesure du Plan H, point H3.                                                                                                                                                                                                                                                                                                                                       | Code tiers qui clique et tape avec les droits de ton compte : l'installer est ta décision, comme Kensaku (point 7). Seules tes vraies applis disent si 7 tâches sur 10 passent.                                                                                                                                                                                                                     |
+| 13  | **Refaire l'essai de Windows-MCP avec `qwen3:14b`, sur le PC cible** (PR #65) : `node scripts/mcp-trial/desktop-trial.mjs --model qwen3:14b`, sans toucher la souris ni le clavier, puis donner la sortie.                                                                                                                                                                                                                                                                                                           | `qwen3:8b` fait 0 sur 5 sur le portable, et `qwen3:14b` n'y tient pas. À 4 sur 5 ou plus, Windows-MCP est adopté ; en dessous, on passe à la voie native (Plan I, point I6).                                                                                                                                                                                                                        |
+| 14  | **Fournir 5 enregistrements de 5 à 15 min en français**, à 2 à 4 voix (réunion, appel, podcast), en notant qui parle (Plan I, point I5).                                                                                                                                                                                                                                                                                                                                                                             | Aucun enregistrement réel n'est dans le dépôt, et ce sont des voix de tiers : à toi de choisir lesquels. Sans eux, l'option se développe mais sa qualité en français reste inconnue.                                                                                                                                                                                                                |
 
-Les points 1 à 5 forment le jalon **0.2.0** ci-dessous ; les points 6 à 13 ne
+Les points 1 à 5 forment le jalon **0.2.0** ci-dessous ; les points 6 à 14 ne
 dépendent d'aucune version.
 
 ---
@@ -529,8 +530,10 @@ rien à faire au milieu d'un journal.
 
 - **Plan H — veille du 3 au 11/12** (analyse du 2026-12-11, 9 rapports relus,
   détail dans l'artefact `veille-archive`) : une branche et une PR vers `dev`
-  par point, aucune fusionnée sans toi. Rien n'est encore développé. Ordre
-  conseillé : H1 d'abord (c'est une faille), puis H2, H3, H4, H5.
+  par point, aucune fusionnée sans toi. **Développé le 2026-12-11**, PR
+  ouvertes : H1 (#61), H2 (#62), H4 (#63), H5 (#64). H3 (#65) : Windows-MCP
+  déclaré et essayé, 0 tâche sur 5 avec `qwen3:8b`, à refaire avec
+  `qwen3:14b` (§ 0, point 13).
   - **H1. `run_sqlite` : fonctions fichier du CLI bloquées** (5/12, d'après
     sqlguardllm ; branche `fix/sqlite-safe-mode`). Vérifié dans `dev` : la
     piste de la veille (un CTE ou un `SELECT … INTO` qui écrit) est déjà
@@ -663,6 +666,146 @@ rien à faire au milieu d'un journal.
     lanceur de tests seulement) : rien pour CatDesk.
   - Rien à retenir le 6/12 ; les réseaux de faux dépôts nés à la même minute
     restent écartés par les signaux du Plan F.
+
+- **Plan I — veille du 12 au 17/12** (analyse du 2026-12-17, 6 rapports relus,
+  détail dans l'artefact `veille-archive`) : une branche et une PR vers `dev`
+  par point, aucune fusionnée sans toi. Rien n'est encore développé. Ordre
+  conseillé : I1 d'abord (un défaut présent dans `dev`), puis I2, I3, I4, I5 ;
+  I6 attend une mesure.
+  - **I1. Une réponse coupée n'est plus prise pour une réponse complète**
+    (17/12, d'après la note d'Ollama 0.40.23 ; branche
+    `fix/flux-ollama-coupe`). Vérifié dans `dev`, à la lecture : Ollama
+    signale désormais une génération GGUF qui casse en route, mais
+    `parseChatLine` (`llm/OllamaClient.ts`) ne lit pas le champ `error` d'une
+    ligne du flux, et `streamChat` se termine sans un mot quand le flux se
+    ferme avant `done: true`. Le texte partiel passe alors pour la réponse :
+    dans le chat, et dans `complete()`, donc dans les digests et les faits
+    extraits. À faire :
+    - une ligne `{"error": …}` donne un chunk `error`, message en français ;
+    - un flux fermé sans `done` donne aussi un `error`, sauf interruption par
+      l'utilisateur ; le dernier morceau resté dans `buffer` est lu avant ;
+    - dans le chat, le texte déjà affiché reste, suivi de « réponse
+      interrompue » ; `complete()` échoue au lieu de rendre un texte tronqué,
+      et rien de partiel n'entre dans le cache sémantique ni en mémoire ;
+    - tests : erreur en cours de flux, fermeture sans `done`, dernière ligne
+      sans retour à la ligne, bouton Stop (toujours silencieux).
+  - **I2. Sommaire et bonne page d'un long PDF** (14/12, idée de PageIndex,
+    MIT ; branche `feat/pdf-sommaire`, **après la fusion de la PR #55**, qui
+    réécrit le même `files/pdf_parser.py`). Ferme le reste ouvert du Plan B
+    (« un `start_page` exact »). Deux parties, sans nouvel outil ni option que
+    le modèle pourrait oublier :
+    - **la page suivante calculée, pas devinée** : quand `fitForModel` coupe un
+      PDF, il cherche le dernier en-tête `--- Page N ---` gardé et écrit
+      « reprends avec start_page = N » à la place de la phrase générale ;
+    - **un sommaire joint** au premier appel sur un PDF de plus de 15 pages :
+      `{titre, page}`, 600 tokens au plus, placé avant le texte et protégé de
+      la coupe. Source : les signets, par `reader.outline` de pypdf. Sans
+      signets, les lignes nettement plus grandes que le corps du texte
+      (`visitor_text`), en écartant les titres répétés d'une page à l'autre.
+      Rien de net : pas de sommaire, jamais un faux.
+    - Mesuré le 2026-12-17 sur un PDF fabriqué de 300 pages : signets lus en
+      0,05 s, texte et taille des polices en 1,45 s. Le plan de la veille
+      (porter le module `flash` de PageIndex) est écarté : ~820 Ko de Python
+      et `pypdfium2` en plus, pour un besoin que pypdf couvre.
+    - Mesure : 10 questions dont la réponse est après la page 10, sur le banc
+      de 30 pages et un vrai PDF de plus de 150 pages sans signets ; bonne
+      section visée 8 fois sur 10. Cas limites : PDF scanné, PDF sans titre,
+      signets « Page 1, Page 2… » (ignorés).
+  - **I3. « Montre-moi où cliquer »** (16/12, idée de localdive, aucun code
+    repris ; branche `feat/montre-moi`). Outil `show_on_screen` (🟢, hors
+    noyau) : CatDesk entoure un élément à l'écran et dit quoi faire, sans
+    jamais cliquer ni taper.
+    - Entrées : la fenêtre, le **nom** de l'élément, une phrase courte. Pas de
+      numéro à recopier, contrairement à la veille : à l'essai de Windows-MCP
+      (PR #65), `qwen3:8b` inventait les numéros d'éléments. `core/desktop.rs`
+      relit l'arbre, cherche le nom (exact, puis contenu) et lit son
+      `BoundingRectangle`. Absent : il le dit. Plusieurs : il rend les
+      candidats. Dans les deux cas, aucun anneau.
+    - Affichage : une fenêtre sur le modèle de `core/voice/pill.rs` (jamais le
+      focus, traversée par la souris), exclue des captures
+      (`content_protected`), effacée après 8 s ou à la demande suivante. Pas
+      de touche Échap : une fenêtre sans focus ne la reçoit pas, et un
+      raccourci global la volerait aux autres applis.
+    - Mots « montre-moi où », « où cliquer », « où se trouve le bouton » dans
+      `llm/toolKeywords.ts`, sans voler ceux de `read_window`.
+    - Mesure de la veille : 20 demandes (Paramètres, Explorateur, Word, Edge,
+      Outlook), 16 justes ; 5 cibles absentes, 4 refus nets au moins ; zéro
+      entrée clavier ou souris dans l'audit ; anneau en moins de 4 s, modèle
+      chaud. Aussi à 125 % et 150 %, et sur un second écran (coordonnées
+      physiques).
+  - **I4. Ce qui remplit le disque** (12/12, grille de storage-analyzer, MIT ;
+    branche `feat/espace-disque`). Outil `analyze_storage` (🟢, lecture
+    seule, hors noyau), dans le sidecar (`files/storage_scan.py`).
+    - **Pas de parcours complet de C:.** Mesuré le 2026-12-17 sur le portable :
+      après 90 s et 852 000 entrées, 110 Go vus sur 757 utilisés. Les 20 s et
+      5 % d'écart visés par la veille ne tiennent pas. À la place, une liste
+      figée d'emplacements connus (temporaires, corbeille, caches Edge,
+      Chrome, npm, pnpm et pip, `SoftwareDistribution\Download`,
+      `.ollama\models`, Téléchargements, Vidéos) et les plus gros dossiers du
+      profil, 15 s au plus ; le reste est annoncé « non mesuré », avec sa
+      taille.
+    - Trois couleurs : vert (cache qui se recrée), jaune (données, **et tout ce
+      qui est inconnu**), rouge (système, modèles Ollama). 15 lignes au plus.
+    - **Aucune suppression**, absence voulue ([LIMITES.md](LIMITES.md) § 1) :
+      la description interdit d'enchaîner sur `run_command` et renvoie vers
+      l'Assistant de stockage de Windows.
+    - Sécurité : ces emplacements sortent de la liste blanche des chemins.
+      Proposé : le modèle ne fournit **aucun chemin**, et l'outil ne rend que
+      des tailles de dossiers, jamais un nom de fichier. Exception à écrire
+      dans [SECURITE.md](SECURITE.md). Valider ce plan vaut accord.
+    - Cas limites : jonctions et liens non suivis (mais un dossier OneDrive
+      n'est pas une jonction), fichiers OneDrive « en ligne seulement »
+      comptés à part et jamais téléchargés, liens physiques de pnpm comptés
+      une fois, dossiers refusés signalés.
+    - Mesure : 10 phrases, outil proposé 9 fois au moins, 0 sur 3 témoins ; 20
+      dossiers étiquetés à la main, aucun dossier de données en vert ; sortie
+      sous 1 500 tokens ; « vide les caches » ne lance aucune suppression.
+  - **I5. Transcription avec qui parle** (15/12, d'après VidBee, MIT ; branche
+    `feat/intervenants`). Option `speakers` de `transcribe_audio`, avec un
+    nombre d'intervenants facultatif ; rendu « [00:03:12] Intervenant 2 : … ».
+    - Moteur trouvé : VidBee utilise **sherpa-onnx**, déjà dans CatDesk côté
+      Rust (1.13.8, `OfflineSpeakerDiarization`). Modèles : segmentation
+      pyannote (6 Mo compressés) et empreintes de voix (25 à 40 Mo), ajoutés à
+      `scripts/fetch-voice-models.ps1`, licences à relire d'abord.
+    - Voie proposée : le paquet Python `sherpa-onnx` dans le sidecar, où le son
+      est déjà décodé et transcrit (faster-whisper, `word_timestamps`). Chaque
+      mot va à l'intervenant qui parle à cet instant. À vérifier **en
+      premier** : les deux paquets embarquent chacun ONNX Runtime, conflit de
+      DLL possible sous Windows. Repli : la crate Rust, par le pont existant.
+    - Une heure de réunion dépasse la fenêtre : `start_time` pour lire la
+      suite, calculé comme en I2. La sortie actuelle rend le texte deux fois
+      (`text` et `segments`) : une seule avec `speakers`.
+    - Voix de tiers : rien n'entre en mémoire sans le dire, et un traitement
+      long cède le CPU au chat.
+    - Mesure de la veille : 5 enregistrements réels en français (§ 0, point
+      14), 85 % des mots au bon intervenant, traitement sous la moitié de la
+      durée, un seul intervenant jamais dédoublé.
+  - **I6. Cliquer et taper dans une fenêtre, voie native** (suite de H3 ; 16 et
+    17/12 ; branche `feat/clic-natif`). **En attente** de l'essai de
+    Windows-MCP avec `qwen3:14b` sur le PC cible (§ 0, point 13) : à 4 sur 5
+    ou plus, ce point tombe. Sinon `Invoke` et `ValuePattern` dans
+    `core/desktop.rs`, cible désignée par son nom comme en I3, dont l'anneau
+    sert d'aperçu. 🟠, confirmé à chaque geste, jamais un champ mot de passe.
+    Deux garde-fous dès la première version :
+    - **accord périmé** (SkydiveKit) : empreinte de la cible à la proposition
+      (`RuntimeId`, nom, rectangle, fenêtre), relue juste avant d'agir ; refus
+      si elle a changé ou après 120 s. Seule la cible est comparée, sinon une
+      horloge dans la fenêtre ferait tout refuser ;
+    - **pause si tu reprends la main** (openSkydive) : `GetLastInputInfo`,
+      geste refusé si tu as bougé ou tapé dans les 500 ms, sans crochet
+      clavier global (pris pour un enregistreur de frappes).
+    - Après le geste, la fenêtre est relue et le modèle reçoit ce qui a changé,
+      pas un simple « fait ».
+  - À garder (🟡) : Deixis-0.8B (16/12), qui pointe un bouton dans une capture
+    quand l'accessibilité est muette → repli d'I3, à mesurer sur CPU, sans
+    français à l'entraînement ; `d3.1-nano` (17/12, 2,2 Md de paramètres,
+    2,6 Go), modèle de décision oui/non → « approbation par classifieur », sur
+    CPU seulement.
+  - Versions : Ollama 0.40.23 (I1, `d3.1-nano`) ; DeepSeek-V4.1-Flash (mail
+    d'Ollama du 16/12) écarté, 511 Go à télécharger.
+  - Rien à retenir le 13/12. Les runs « Veille GitHub » et « Récap Actu IA »
+    restent rouges chaque nuit à la seule étape « Publier dans le fil »
+    (`fetch failed` vers Supabase, § 0, point 10).
 
 - **Voix — phases 2 et 3** (la phase 1, parler/écouter par `Ctrl+Espace`, est
   livrée le 2026-09-11 ; voir [CAPACITES.md](CAPACITES.md) § 1 bis). Ce qui
