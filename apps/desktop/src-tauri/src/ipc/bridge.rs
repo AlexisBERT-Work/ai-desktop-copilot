@@ -371,7 +371,7 @@ async fn handle_agent_message(app: &AppHandle, line: &str) -> Result<()> {
                 // Opération native demandée par un outil de l'agent (fenêtres,
                 // UI Automation) : hors de la boucle de lecture, réponse par
                 // `desktop.response`.
-                tokio::spawn(answer_desktop_request(params));
+                tokio::spawn(answer_desktop_request(app.clone(), params));
             }
             _ => {
                 warn!("Unknown agent notification: {method}");
@@ -458,7 +458,7 @@ const DESKTOP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// Valide, exécute (fil bloquant) et répond à une `desktop.request`. La
 /// validation et l'audit vivent dans `core::desktop`.
-async fn answer_desktop_request(params: Value) {
+async fn answer_desktop_request(app: AppHandle, params: Value) {
     let request_id = params
         .get("requestId")
         .and_then(Value::as_str)
@@ -473,7 +473,11 @@ async fn answer_desktop_request(params: Value) {
     let outcome = match crate::core::desktop::parse_request(action, &args) {
         Err(error) => Err(error),
         Ok(request) => {
-            let job = tokio::task::spawn_blocking(move || crate::core::desktop::execute(request));
+            let job = tokio::task::spawn_blocking(move || {
+                crate::core::desktop::execute(request, &|rect, note| {
+                    crate::core::screen_ring::show(&app, rect, note)
+                })
+            });
             match tokio::time::timeout(DESKTOP_TIMEOUT, job).await {
                 Ok(Ok(result)) => result,
                 Ok(Err(join)) => Err(format!("Lecture des fenêtres interrompue ({join})")),

@@ -42,6 +42,11 @@ Full audit and refactor of the whole repository, then a latency pass (branch
   `mcp-servers.json` entry for Windows-MCP 0.9.1 (6 of its 21 tools, every call confirmed,
   telemetry off), and a script that drives the real agent through five desktop tasks. Measured
   with `qwen3:8b`: 0 of 5, so it is not recommended yet; to be measured with `qwen3:14b`.
+- **"Show me where to click"** (`show_on_screen`, tool 78). CatDesk draws a ring around a
+  button, menu or field of an open window, with a short sentence, for 8 seconds. It never
+  clicks or types. The element is found by its name in the accessibility tree; when the name
+  is missing, ambiguous or hidden behind another window, nothing is drawn and the tool says
+  why, listing the names that are visible.
 - **Spoken answers to spoken questions** (#20). A question asked at the microphone, when the
   answer will be read aloud, now gets an answer written for the ear: one to three short
   sentences, no Markdown, list, emoji or URL. The rule rides in the last message of the turn,
@@ -359,6 +364,9 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Changed
 
+- **Windows are found by their everyday name.** In `read_window`, `window_action` and
+  `show_on_screen`, "Microsoft Word" now matches "Report.docx - Word", and "Microsoft Edge"
+  matches Edge, whose title hides a zero-width space.
 - **Agent runtime restructured around shared modules**: one HTTP client (`lib/http`, on
   `fetch`, bounded time and size), one persistence layer (`lib/persistence`: atomic
   writes, `SqliteFile`; a corrupt database is set aside instead of blocking startup),

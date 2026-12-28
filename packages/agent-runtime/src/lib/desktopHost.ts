@@ -1,6 +1,7 @@
 /**
  * Opérations natives faites par l'hôte (le cœur Rust de CatDesk) pour le
- * compte d'un outil : lire les fenêtres par UI Automation, agir sur elles.
+ * compte d'un outil : lire les fenêtres par UI Automation, agir sur elles, y
+ * entourer un élément.
  *
  * L'agent ne touche pas aux API Windows : il émet `desktop.request`, le cœur
  * Rust valide, exécute, audite, et répond par `desktop.response` (voir
@@ -14,7 +15,7 @@ import { createLogger } from '../logger';
 
 const log = createLogger('desktop:host');
 
-export type DesktopAction = 'list_windows' | 'read_window' | 'window_action';
+export type DesktopAction = 'list_windows' | 'read_window' | 'window_action' | 'show_on_screen';
 
 export type DesktopResult = { ok: true; data: unknown } | { ok: false; error: string };
 

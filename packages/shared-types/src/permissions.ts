@@ -146,6 +146,13 @@ export const DEFAULT_PERMISSION_CONFIG: PermissionConfig = {
       enabled: true,
       requiresConfirmation: true,
     },
+    show_on_screen: {
+      name: 'show_on_screen',
+      description: "Entourer un élément à l'écran (sans cliquer)",
+      riskLevel: 'low',
+      enabled: true,
+      requiresConfirmation: false,
+    },
     read_clipboard: {
       name: 'read_clipboard',
       description: 'Lire le presse-papier',

@@ -8,7 +8,7 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-12-04.
+> Dernière mise à jour : 2026-12-17.
 
 ---
 
@@ -70,6 +70,29 @@ depuis juillet), sauf **Security Audit** (#25) : vert sur `dev` depuis la PR #28
 (zod 4, vitest 4, overrides ciblés), fusionnée dans `refactor/audit-complet` le
 2026-10-30 avec #27 et #29 (publication des dailys durcie). Sur la PR #26, le
 job Rust échouait sur un cache sherpa-onnx incomplet : corrigé le 2026-10-12.
+
+## 2026-12-17 — Montrer où cliquer (Plan I, point 3)
+
+Outil **`show_on_screen`** (🟢, le 76ᵉ) : un anneau et une phrase autour d'un
+élément, 8 s, sans jamais cliquer. Recherche dans `core/desktop.rs`
+(`find_element`), fenêtre dans `core/screen_ring.rs`, vue dans
+`features/screen-ring/`.
+
+- **Essai avec `qwen3:8b`** (portable, vrai orchestrateur, fenêtres simulées sur
+  le modèle de Paramètres, Explorateur, Word, Edge et Outlook) : 6 demandes sur
+  20 au premier jet. Deux causes : « Microsoft Word » ne trouvait pas
+  « Rapport.docx - Word », et le modèle devine le nom du bouton avant d'avoir vu
+  la fenêtre. Les deux sont corrigées (nom courant de l'appli ; noms visibles
+  rendus avec le refus) : **13 sur 20** sur ce jeu, **15 sur 20** sur 20 demandes
+  neuves. L'objectif du plan était 16 sur 20. Éléments absents : 10 refus sur 10. **Jamais un mauvais élément entouré** : les échecs n'affichent rien, et le
+  modèle nomme souvent le bon bouton en mots.
+- **Vraies fenêtres** (Bloc-notes, Explorateur, Chrome, 125 %) : élément trouvé
+  en 60 à 290 ms. Anneau vérifié sur le bureau : bonne place, au-dessus, focus
+  inchangé, traversé par la souris, exclu des captures, retiré après 8 s.
+- **Pas vérifié** : Paramètres et Calculatrice (session verrouillée pendant
+  l'essai, Windows met ces applis en veille), Word et Outlook réels, un second
+  écran et les échelles 100 % et 150 % (calcul testé seulement), `qwen3:14b`, et
+  la chaîne entière dans l'application.
 
 ## 2026-11-22 — Ce qu'un fichier révèle (Plan E, point 5)
 

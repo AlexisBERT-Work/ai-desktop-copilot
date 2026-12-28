@@ -3,6 +3,7 @@ import { RPC_METHODS, RPC_NOTIFICATIONS, type JsonRpcRequest } from '@catdesk/sh
 import { DesktopHost } from './desktopHost';
 import { ReadWindowTool } from '../tools/screen/ReadWindowTool';
 import { WindowActionTool } from '../tools/screen/WindowActionTool';
+import { ShowOnScreenTool } from '../tools/screen/ShowOnScreenTool';
 import { StdinBridge } from '../ipc/StdinBridge';
 import type { AgentOrchestrator } from '../AgentOrchestrator';
 import { expectFail, expectOk } from '../tools/base/testResult';
@@ -134,6 +135,39 @@ describe('read_window et window_action', () => {
     expect(new WindowActionTool().riskLevel).toBe('high');
     expect(new WindowActionTool().requiresConfirmation).toBe(true);
     expect(new ReadWindowTool().riskLevel).toBe('low');
+  });
+});
+
+describe('show_on_screen', () => {
+  it("transmet la fenêtre, le nom de l'élément et une phrase d'une ligne", async () => {
+    const { host, sent, lastId } = capturedHost();
+    const run = new ShowOnScreenTool(() => host).run({
+      window: ' Word ',
+      element: ' Enregistrer ',
+      note: 'Clique ici\npour enregistrer ',
+    });
+    await Promise.resolve();
+    expect(sent[0]?.params).toMatchObject({
+      action: 'show_on_screen',
+      params: { window: 'Word', element: 'Enregistrer', note: 'Clique ici pour enregistrer' },
+    });
+    host.resolve({ requestId: lastId(), ok: true, data: { element: 'bouton « Enregistrer »' } });
+    expectOk(await run);
+  });
+
+  it("rend l'erreur du cœur telle quelle : le modèle doit dire que rien n'est affiché", async () => {
+    const { host, lastId } = capturedHost();
+    const run = new ShowOnScreenTool(() => host).run({ window: 'Word', element: 'Imprimer' });
+    await Promise.resolve();
+    const error = "Aucun élément visible ne s'appelle « Imprimer ». Rien n'est affiché.";
+    host.resolve({ requestId: lastId(), ok: false, error });
+    expect(expectFail(await run).error).toBe(error);
+  });
+
+  it("n'agit sur rien : risque faible, sans confirmation", () => {
+    const tool = new ShowOnScreenTool();
+    expect(tool.riskLevel).toBe('low');
+    expect(tool.requiresConfirmation).toBe(false);
   });
 });
 
