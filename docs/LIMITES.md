@@ -151,6 +151,14 @@ aujourd'hui classé `critical`.
   2026-11-21). Sans jeton, GitHub tolère 10 recherches par minute et Stack
   Overflow 300 par jour et par adresse IP ; au-delà, la source est notée en
   échec et les autres répondent. Hacker News cherche en anglais.
+- **`read_video`** : YouTube seulement, et seulement les vidéos qui ont des
+  sous-titres (écrits ou automatiques) : le son n'est pas transcrit. yt-dlp
+  n'est pas embarqué (c'est toi qui le poses), et seule une version épinglée
+  est lancée : quand YouTube change ses routes, la lecture échoue (`blocked`)
+  jusqu'à ce qu'une version plus récente soit ajoutée à `YTDLP_PINNED`. Les
+  vidéos réservées aux abonnés, limitées par âge ou privées ne sont pas lues
+  (aucun compte n'est utilisé). Une transcription au-delà de 120 000 caractères
+  (~2 h) est coupée, puis réduite à la fenêtre du modèle.
 - **`parse_document` et les formats Office** : PPTX, XLSX et OpenDocument sont
   lus sans leurs images (ni OCR, ni description) ni leurs graphiques. Une
   formule Excel rend la valeur enregistrée par le tableur : un classeur
