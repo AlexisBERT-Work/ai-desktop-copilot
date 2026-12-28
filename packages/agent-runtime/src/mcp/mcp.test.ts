@@ -231,6 +231,18 @@ describe('McpTool', () => {
     expect(clipOutput('abc', 10)).toBe('abc');
   });
 
+  it('SDK MCP 2.5 : texte ET structuredContent du même résultat, rendu une seule fois', () => {
+    // Le SDK TS 2.5 (veille du 9/12) renvoie le résultat en bloc texte ET en
+    // structuredContent. Le modèle ne doit lire que le texte : deux fois la même
+    // donnée, c'est deux fois les tokens.
+    const rendered = renderMcpContent({
+      content: [{ type: 'text', text: '{"ville":"Lyon","t":12}' }],
+      isError: false,
+      structuredContent: { ville: 'Lyon', t: 12 },
+    });
+    expect(rendered).toBe('{"ville":"Lyon","t":12}');
+  });
+
   it('est proposé par selectTools sur un de ses mots-clés, sans entrée dans TOOL_KEYWORDS', () => {
     const tool = new McpTool(
       'mcp__meteo__get_forecast',

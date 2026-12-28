@@ -166,6 +166,9 @@ aujourd'hui classé `critical`.
   vérifiées. Pas encore mesuré sur le banc complet avec `qwen3:14b` (Ollama
   éteint le jour de l'essai) : la mesure a porté sur de vraies citations de
   presse recopiées.
+- **Cliquer dans les fenêtres (Windows-MCP, 2026-12-11)** : déclaration prête,
+  mais 0 sur 5 aux essais réels avec `qwen3:8b` (numéros d'éléments inventés,
+  faux appels en texte). Pas mesuré avec `qwen3:14b`. Voir CAPACITES § 3 bis.
 - **`search_web` n'est pas un moteur généraliste** : quatre sources publiques
   sans clé (Wikipédia, Hacker News, GitHub, Stack Overflow). Une question sur
   un commerce, un horaire, un prix ou une actualité locale ne trouve rien :

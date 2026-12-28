@@ -988,3 +988,23 @@ tiers que l'utilisateur pose lui-même (`scripts/fetch-yt-dlp.ps1`,
   au plus, article à 8 000 caractères, puis `fitToBudget`).
 - **Pas repris** de muse-xkit : la recherche par Nitter (instances qui changent
   chaque mois), Grok, Weir et Tor. Aucun code tiers, seulement l'idée de l'API.
+
+## Mise à jour 2026-12-11 — Windows-MCP par le client MCP (veille du 10/12)
+
+- **Ce qui est exposé** : 6 outils sur 21 (`Snapshot`, `Click`, `Type`, `Scroll`,
+  `Shortcut`, `WaitFor`), en `high` : confirmation à **chaque** appel, la carte
+  montrant les arguments. Écartés : `PowerShell`, `FileSystem`, `Registry`,
+  `Process`, `App`, `Scrape`, `Clipboard` et les autres.
+- **Ce que la liste blanche n'empêche pas** : cliquer et taper peut tout faire de ce
+  que fait l'utilisateur, par exemple `Shortcut win+r` puis `Type` d'une commande.
+  Le garde-fou est la confirmation de chaque geste, pas la liste. C'est pour cela
+  que le risque reste `high` et qu'aucun accord « pour la session » n'est proposé.
+- **Télémétrie coupée** dans la déclaration (`ANONYMIZED_TELEMETRY=false`,
+  `POSTHOG_API_KEY` vide) : par défaut le serveur envoie des statistiques
+  anonymes à PostHog. Il ne reçoit, comme tout serveur MCP, que l'environnement
+  minimal (pas les jetons du `.env`).
+- **Version épinglée** (0.9.1, `uv tool install`) : pas de `uvx windows-mcp` qui
+  prendrait la dernière version à chaque lancement, ni de `windows-mcp install`
+  (tâche de fond à chaque connexion).
+- **Retrait automatique** : Windows-MCP suspend ses gestes 10 s dès qu'il détecte
+  la souris ou le clavier de l'utilisateur (`USER_CONTROL`), vu aux essais.

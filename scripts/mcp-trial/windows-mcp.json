@@ -1,0 +1,43 @@
+{
+  "servers": {
+    "windows": {
+      "command": "windows-mcp",
+      "args": ["serve"],
+      "env": {
+        "ANONYMIZED_TELEMETRY": "false",
+        "POSTHOG_API_KEY": ""
+      },
+      "tools": ["Snapshot", "Click", "Type", "Scroll", "Shortcut", "WaitFor"],
+      "descriptions": {
+        "Snapshot": "Lit l'écran en texte : fenêtres ouvertes et éléments numérotés [#N] (boutons, champs, cases) avec leurs coordonnées. À appeler AVANT de cliquer ou de taper. Sans use_vision.",
+        "Click": "Clique sur un élément : label = le NUMÉRO N de [#N] lu par Snapshot (un entier, ex. 12), jamais son texte. Sinon loc = [x, y], deux entiers. clicks=2 pour un double-clic.",
+        "Type": "Tape du texte dans un champ : label = le NUMÉRO N de [#N] lu par Snapshot (un entier), ou loc = [x, y]. clear=true efface d'abord, press_enter=true valide.",
+        "Scroll": "Fait défiler une zone : label = le NUMÉRO N de [#N] (un entier) ou loc = [x, y] ; direction up ou down.",
+        "Shortcut": "Raccourci clavier, touches séparées par + (ex. ctrl+s, alt+f4).",
+        "WaitFor": "Attend qu'une fenêtre ou un texte apparaisse (condition : active_window, text_exists ou element_exists)."
+      },
+      "keywords": [
+        "clique",
+        "cliquer",
+        "coche",
+        "décoche",
+        "case à cocher",
+        "bouton",
+        "tape dans",
+        "tape exactement",
+        "écris dans le champ",
+        "remplis",
+        "calculatrice",
+        "paramètres",
+        "enregistrer sous",
+        "table des caractères",
+        "raccourci clavier",
+        "appuie sur"
+      ],
+      "risk": "high",
+      "timeoutMs": 30000,
+      "maxOutputChars": 8000,
+      "maxCallsPerMinute": 30
+    }
+  }
+}
