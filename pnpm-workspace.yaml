@@ -40,3 +40,6 @@ overrides:
   "nanoid@>=3.0.0 <3.3.18": "^3.3.18"
   # postcss, @tailwindcss/node, jsdom > css-tree (build et tests desktop).
   "source-map-js@>=1.0.0 <1.2.2": "^1.2.2"
+  # eslint et ses plugins (lint) — injection de commande sous Windows via un
+  # .bat (avis critique du 2026-12-02). Même eslint 10.16 exige encore ^7.0.6.
+  "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
