@@ -1,5 +1,6 @@
 import { bm25Scores } from './bm25';
 import { cosineSimilarity, TolerantEmbedder, type Embedder } from './embedding';
+import type { ForgetFilter } from './ForgetList';
 import { createLogger } from '../logger';
 import { dataPath } from '../lib/dataDir';
 import { readJsonFile, writeJsonFile } from '../lib/persistence';
@@ -50,6 +51,8 @@ export class VectorStore {
   private vectors: StoredVector[] = [];
   private readonly filePath: string;
   private readonly embedder: TolerantEmbedder;
+  /** Ce que l'utilisateur a demandé d'oublier (ForgetList) : jamais enregistré ni rendu. */
+  private forgetFilter: ForgetFilter | undefined;
 
   constructor(embedder?: Embedder, dataDir?: string) {
     this.filePath = dataPath('vectors.json', dataDir);
@@ -65,6 +68,10 @@ export class VectorStore {
       count: this.vectors.length,
       embedder: this.embedder.configured,
     });
+  }
+
+  setForgetFilter(filter: ForgetFilter): void {
+    this.forgetFilter = filter;
   }
 
   async search(query: string, options: SearchOptions = {}): Promise<VectorSearchResult[]> {
@@ -107,15 +114,24 @@ export class VectorStore {
       };
     });
 
+    const filter = this.forgetFilter;
+    const embeddings = new Map(candidates.map(v => [v.id, v.embedding]));
     return scored
       .filter(r => r.score >= minScore)
+      .filter(r => !filter?.blocking(r.content, embeddings.get(r.id)))
       .sort((a, b) => b.score - a.score)
       .slice(0, limit);
   }
 
-  async store(content: string, metadata?: Record<string, unknown>): Promise<string> {
+  /** L'identifiant du souvenir, ou null s'il redit ce que l'utilisateur a fait oublier. */
+  async store(content: string, metadata?: Record<string, unknown>): Promise<string | null> {
     const id = crypto.randomUUID();
     const embedding = (await this.embedder.tryEmbed(content)) ?? [];
+    const forgotten = this.forgetFilter?.blocking(content, embedding);
+    if (forgotten) {
+      log.info('Not stored: matches a forgotten memory', { tombstone: forgotten.id });
+      return null;
+    }
 
     this.vectors.push({
       id,
@@ -134,6 +150,27 @@ export class VectorStore {
     const before = this.vectors.length;
     this.vectors = this.vectors.filter(v => v.id !== id);
     if (this.vectors.length !== before) this.persist();
+  }
+
+  /** Souvenirs que `touches` désigne (aperçu et effacement de forget_memory). */
+  matching(touches: (content: string, embedding: number[]) => boolean): VectorSearchResult[] {
+    return this.vectors
+      .filter(v => touches(v.content, v.embedding))
+      .map(v => ({
+        id: v.id,
+        content: v.content,
+        score: 1,
+        ...(v.metadata ? { metadata: v.metadata } : {}),
+      }));
+  }
+
+  /** Efface ces souvenirs d'un coup (une seule réécriture du fichier) ; rend combien. */
+  deleteMany(ids: ReadonlySet<string>): number {
+    const before = this.vectors.length;
+    this.vectors = this.vectors.filter(v => !ids.has(v.id));
+    const removed = before - this.vectors.length;
+    if (removed > 0) this.persist();
+    return removed;
   }
 
   /** Évince les échanges automatiques les plus anciens au-delà de MAX_EXCHANGES. */

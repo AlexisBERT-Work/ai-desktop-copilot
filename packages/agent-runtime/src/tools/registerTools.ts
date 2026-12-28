@@ -29,6 +29,10 @@ import { ReadClipboardTool } from './clipboard/ReadClipboardTool';
 import { WriteClipboardTool } from './clipboard/WriteClipboardTool';
 import { SearchMemoryTool } from './memory/SearchMemoryTool';
 import { StoreMemoryTool } from './memory/StoreMemoryTool';
+import { ForgetMemoryTool } from './memory/ForgetMemoryTool';
+import type { ForgetList } from '../memory/ForgetList';
+import type { WarmMemoryStore } from '../memory/WarmMemoryStore';
+import type { SemanticCache } from '../memory/SemanticCache';
 import { LoadSkillTool } from './skills/LoadSkillTool';
 import { AnalyzeStacktraceTool } from './analysis/AnalyzeStacktraceTool';
 import { AnalyzeLogsTool } from './analysis/AnalyzeLogsTool';
@@ -141,6 +145,11 @@ export const RESEARCH_EXCLUDED: ReadonlySet<string> = new Set([
 export interface CoreToolDeps {
   llm: OllamaClient;
   vectorStore: VectorStore;
+  /** Pierres tombales de forget_memory, consultées par store_memory. */
+  forgetList: ForgetList;
+  /** Mémoires qu'oublier vide aussi (absentes si désactivées par la config). */
+  warmStore?: WarmMemoryStore | undefined;
+  cache?: SemanticCache | undefined;
   market: MarketService;
   /** Bibliothèque lue par load_skill. */
   skills: SkillStore;
@@ -163,6 +172,9 @@ export function registerCoreTools(
   const {
     llm,
     vectorStore,
+    forgetList,
+    warmStore,
+    cache,
     market,
     skills,
     localDailies,
@@ -193,7 +205,10 @@ export function registerCoreTools(
   register(new ReadClipboardTool());
   register(new WriteClipboardTool());
   register(new SearchMemoryTool(vectorStore));
-  register(new StoreMemoryTool(vectorStore));
+  register(new StoreMemoryTool(vectorStore, forgetList));
+  register(
+    new ForgetMemoryTool({ list: forgetList, vectors: vectorStore, warm: warmStore, cache }),
+  );
   register(new LoadSkillTool(skills));
 
   // Analyse / git / productivité

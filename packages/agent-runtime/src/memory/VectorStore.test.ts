@@ -94,7 +94,7 @@ describe('VectorStore', () => {
       const id = await vs.store('a supprimer pnpm');
       await vs.store('a garder tauri');
 
-      await vs.delete(id);
+      await vs.delete(id!);
       const results = await vs.search('pnpm tauri', { minScore: 0.01 });
       expect(results.some(r => r.content.includes('a supprimer'))).toBe(false);
     });

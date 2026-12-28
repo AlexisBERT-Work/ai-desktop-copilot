@@ -179,3 +179,32 @@ describe('messages de contrôle', () => {
     expect(isEmptyAnswer('Rome.')).toBe(false);
   });
 });
+
+describe('findUnbackedClaim — oublier (veille du 3/12)', () => {
+  it('repère « c’est oublié » sans forget_memory', () => {
+    const claim = findUnbackedClaim("oublie que j'habite à Lyon", "C'est oublié !", []);
+    expect(claim?.expected).toEqual(['forget_memory']);
+    expect(
+      findUnbackedClaim('efface ça de ta mémoire', 'Je l’ai effacé de ma mémoire.', [])?.action,
+    ).toBe('oublier un souvenir');
+  });
+
+  it('compte un simple « D’accord » après « oublie que… »', () => {
+    expect(findUnbackedClaim("oublie que j'habite à Lyon", "D'accord.", [])?.expected).toEqual([
+      'forget_memory',
+    ]);
+  });
+
+  it('accepte une annonce couverte par un forget_memory réussi', () => {
+    expect(
+      findUnbackedClaim("oublie que j'habite à Lyon", "C'est oublié.", [
+        { name: 'forget_memory', success: true, content: '{}' },
+      ]),
+    ).toBeNull();
+  });
+
+  it('ne prend pas « n’oublie pas » pour une demande d’oubli', () => {
+    const claim = findUnbackedClaim("n'oublie pas que j'ai piscine jeudi", "D'accord !", []);
+    expect(claim?.expected).toEqual(['store_memory']);
+  });
+});

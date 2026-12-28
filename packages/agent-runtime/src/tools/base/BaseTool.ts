@@ -26,7 +26,7 @@ export abstract class BaseTool<A = unknown> implements RegisteredTool {
    * Schéma zod des arguments — source unique : le tool en dérive aussi son
    * JSON Schema via `schema = jsonSchemaFrom(argsSchema)` (plus d'interface
    * Args ni d'entrée TOOL_SCHEMAS à part). Obligatoire : la migration est
-   * terminée, les 76 outils enregistrés en déclarent un.
+   * terminée, les 77 outils enregistrés en déclarent un.
    */
   abstract readonly argsSchema: z.ZodType<A, unknown>;
 
@@ -51,6 +51,14 @@ export abstract class BaseTool<A = unknown> implements RegisteredTool {
    * site » (`siteGrantWhenReadOnly`). `undefined` : l'appel ne vise aucun site.
    */
   targetUrl(_args: Record<string, unknown>): string | undefined {
+    return undefined;
+  }
+
+  /**
+   * Ce que la carte de confirmation doit dire en plus des arguments (ex. ce que
+   * forget_memory va effacer). Appelé avant le dialogue ; `undefined` : rien.
+   */
+  async confirmationPreview(_args: Record<string, unknown>): Promise<string | undefined> {
     return undefined;
   }
 

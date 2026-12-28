@@ -1,4 +1,5 @@
 import { cosineSimilarity, TolerantEmbedder, type Embedder } from './embedding';
+import type { ForgetFilter } from './ForgetList';
 import { createLogger } from '../logger';
 import { dataPath } from '../lib/dataDir';
 import { readJsonFile, writeJsonFile } from '../lib/persistence';
@@ -57,6 +58,7 @@ export class SemanticCache {
   private readonly ttlMs: number;
   private readonly maxEntries: number;
   private readonly embedder: TolerantEmbedder;
+  private forgetFilter: ForgetFilter | undefined;
 
   constructor(embedder?: Embedder, opts: SemanticCacheOptions = {}) {
     this.embedder = new TolerantEmbedder(embedder, log);
@@ -75,6 +77,20 @@ export class SemanticCache {
       count: this.entries.length,
       embedder: this.embedder.configured,
     });
+  }
+
+  /** Une réponse qui redit un souvenir oublié n'est ni gardée ni resservie. */
+  setForgetFilter(filter: ForgetFilter): void {
+    this.forgetFilter = filter;
+  }
+
+  /** Retire les entrées que `touches` désigne (question ou réponse) ; rend combien. */
+  removeWhere(touches: (text: string) => boolean): number {
+    const before = this.entries.length;
+    this.entries = this.entries.filter(e => !touches(`${e.query}\n${e.answer}`));
+    const removed = before - this.entries.length;
+    if (removed > 0) this.persist();
+    return removed;
   }
 
   /** Look up a cached answer for a semantically-equivalent query, or null. */
@@ -98,7 +114,7 @@ export class SemanticCache {
           best = e;
         }
       }
-      if (best && bestSim >= this.threshold) {
+      if (best && bestSim >= this.threshold && !this.forgetFilter?.blocking(best.answer)) {
         log.debug('Semantic cache hit', { similarity: Number(bestSim.toFixed(3)) });
         return { answer: best.answer, similarity: bestSim, exact: false };
       }
@@ -107,7 +123,9 @@ export class SemanticCache {
 
     // Embeddings unavailable → degrade to exact normalized-text match.
     const norm = q.toLowerCase();
-    const hit = this.entries.find(e => e.queryNorm === norm);
+    const hit = this.entries.find(
+      e => e.queryNorm === norm && !this.forgetFilter?.blocking(e.answer),
+    );
     return hit ? { answer: hit.answer, similarity: 1, exact: true } : null;
   }
 
@@ -116,6 +134,7 @@ export class SemanticCache {
     const q = query.trim();
     const a = answer.trim();
     if (q.length < 8 || a.length < 16) return; // not worth caching
+    if (this.forgetFilter?.blocking(`${q}\n${a}`)) return;
 
     const norm = q.toLowerCase();
     const embedding = (await this.embedder.tryEmbed(q)) ?? [];

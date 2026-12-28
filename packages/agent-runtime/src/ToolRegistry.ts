@@ -26,6 +26,8 @@ export interface RegisteredTool extends ToolDefinition {
   readonly continuationHint?: string | undefined;
   /** Page web visée par cet appel, pour l'accord par site (voir BaseTool.targetUrl). */
   targetUrl?(args: Record<string, unknown>): string | undefined;
+  /** Texte de plus pour la carte de confirmation (voir BaseTool.confirmationPreview). */
+  confirmationPreview?(args: Record<string, unknown>): Promise<string | undefined>;
 }
 
 /** Arguments prêts à sortir, et ce qu'il faut en dire à l'utilisateur. */
@@ -77,6 +79,21 @@ export class ToolRegistry {
   /** Page web que `name` vise avec ces arguments, s'il en vise une. */
   targetUrl(name: string, args: Record<string, unknown>): string | undefined {
     return this.tools.get(name)?.targetUrl?.(args);
+  }
+
+  /** Ce que la carte de confirmation de `name` doit dire ; une erreur n'empêche pas l'appel. */
+  async confirmationPreview(
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<string | undefined> {
+    const tool = this.tools.get(name);
+    if (!tool?.confirmationPreview) return undefined;
+    try {
+      return await tool.confirmationPreview(args);
+    } catch (err) {
+      log.warn('Confirmation preview failed', { name, error: String(err) });
+      return undefined;
+    }
   }
 
   /**

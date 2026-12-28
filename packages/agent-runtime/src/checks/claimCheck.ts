@@ -75,6 +75,22 @@ const RULES: readonly ClaimRule[] = [
     ack: words("je (?:me|m'en) souviens|je (?:le |la |l')?retiens|je (?:le |la |l')?garde"),
   },
   {
+    // Veille du 3/12 : « c'est oublié » sans forget_memory laisse le souvenir en
+    // place, et l'extraction de faits le réapprend.
+    action: 'oublier un souvenir',
+    expected: ['forget_memory'],
+    claim: words(
+      "c'est (?:bien )?(?:oublié|effacé)|je l'ai (?:bien )?(?:oublié|effacé|supprimé|retiré)" +
+        "|j'ai (?:bien )?(?:oublié|effacé|supprimé|retiré) (?:ça|cela|cette information|ce souvenir|ce fait)" +
+        '|(?:oublié|effacé|supprimé|retiré|enlevé) de (?:ma|la) mémoire' +
+        "|je ne m'en souviendrai plus|je n'en garderai (?:aucune )?(?:trace|souvenir)",
+    ),
+    request: words(
+      "(?<!n')oublie(?:r)?(?! pas)|(?:efface|supprime|retire)(?:r)? .{0,40}mémoire|ne (?:te )?souviens plus|ne retiens pas",
+    ),
+    ack: words("je (?:l')?oublie"),
+  },
+  {
     action: 'créer ou modifier un fichier',
     expected: ['write_file', 'export_document'],
     claim: words(

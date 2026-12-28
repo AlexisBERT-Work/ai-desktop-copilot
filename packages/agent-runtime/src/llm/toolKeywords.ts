@@ -74,6 +74,18 @@ export const TOOL_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     "n'oublie pas",
     'note que',
   ],
+  // « oublie » seul tire aussi « n'oublie pas » (store_memory) et « j'ai oublié mon
+  // parapluie » (comparé sans accents) : un outil de plus proposé, et la
+  // confirmation à chaque appel empêche un oubli par erreur.
+  forget_memory: [
+    'oublie',
+    'oublier',
+    'efface de ta mémoire',
+    'supprime de ta mémoire',
+    'retire de ta mémoire',
+    'ne retiens pas',
+    'ne te souviens plus',
+  ],
   // « compétence » seul tirerait l'outil sur « quelles compétences pour devenir
   // pilote ? », et « procédure » sur toute démarche administrative.
   load_skill: [

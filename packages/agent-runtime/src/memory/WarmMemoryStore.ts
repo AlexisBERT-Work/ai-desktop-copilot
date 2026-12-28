@@ -140,6 +140,32 @@ export class WarmMemoryStore {
     return fact;
   }
 
+  /**
+   * Faits que `touches` désigne, retirés compris : un fait remplacé garde sa
+   * valeur en base, et « oublier » doit l'effacer aussi.
+   */
+  matching(touches: (text: string) => boolean): WarmFact[] {
+    const stmt = this.db.prepare(`SELECT * FROM warm_facts ORDER BY updated_at DESC`);
+    const rows: WarmFact[] = [];
+    while (stmt.step()) {
+      const fact = this.rowToFact(stmt.getAsObject());
+      if (touches(`${fact.value} ${fact.subject.replace(/_/g, ' ')}`)) rows.push(fact);
+    }
+    stmt.free();
+    return rows;
+  }
+
+  /** Efface ces faits pour de bon (DELETE, pas active=0) ; rend combien. */
+  deleteMany(ids: readonly string[]): number {
+    let removed = 0;
+    for (const id of ids) {
+      this.db.run(`DELETE FROM warm_facts WHERE id=?`, [id]);
+      removed += this.db.getRowsModified();
+    }
+    if (removed > 0) this.persist();
+    return removed;
+  }
+
   /** Number of active facts — handy for tests and diagnostics. */
   count(): number {
     const stmt = this.db.prepare(`SELECT COUNT(*) AS n FROM warm_facts WHERE active=1`);

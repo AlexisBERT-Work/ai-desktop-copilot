@@ -48,6 +48,8 @@ interface HarnessOptions {
   /** Outils exposés (défaut : le seul outil echo). */
   toolDefs?: Array<{ name: string; description: string }>;
   /** Masquage des arguments sortants (défaut : arguments rendus tels quels). */
+  /** Texte de plus pour la carte de confirmation (BaseTool.confirmationPreview). */
+  toolPreview?: string;
   outbound?: (name: string, args: Record<string, unknown>) => OutboundPreparation;
 }
 
@@ -103,6 +105,7 @@ function makeHarness(opts: HarnessOptions = {}) {
       opts.outbound ??
       ((_name: string, args: Record<string, unknown>): OutboundPreparation => ({ ok: true, args })),
     targetUrl: () => undefined,
+    confirmationPreview: async () => opts.toolPreview,
   } as unknown as ToolRegistry;
 
   const check = vi.fn(async () =>
@@ -462,6 +465,19 @@ describe('AgentOrchestrator — données personnelles sortantes', () => {
     });
     expect(steps).toContainEqual({ type: 'tool_start', toolName: 'echo', args: masked });
     expect(JSON.stringify(steps)).not.toContain('FR7630006000011234567890189');
+  });
+
+  it('la carte de confirmation reçoit l’aperçu de l’outil, après la note de masquage', async () => {
+    const h = makeHarness({
+      outbound,
+      toolPreview: 'Sera effacé : 1 souvenir(s).',
+      turns: [[nativeCall('echo', {})], [token('ok')]],
+    });
+    await collect(h.orchestrator.process('oublie', 'conv-1', CONFIG));
+    expect(h.check).toHaveBeenCalledWith(
+      expect.objectContaining({ preview: `${notice} Sera effacé : 1 souvenir(s).` }),
+      undefined,
+    );
   });
 
   it('le modèle apprend ce qui a été masqué, pour le dire à l’utilisateur', async () => {

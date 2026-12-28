@@ -1,6 +1,7 @@
 import type { OllamaClient } from '../llm/OllamaClient';
 import type { OllamaMessage } from '@catdesk/shared-types';
 import type { WarmMemoryStore, WarmFactInput, WarmFactKind } from './WarmMemoryStore';
+import type { ForgetList } from './ForgetList';
 import { createLogger } from '../logger';
 import { complete, extractJsonArray } from '../llm/completion';
 
@@ -35,6 +36,8 @@ export class FactExtractor {
     private llm: OllamaClient,
     private model: string,
     private store: WarmMemoryStore,
+    /** Ce que l'utilisateur a fait oublier : jamais réappris (voir ForgetList). */
+    private forgotten?: Pick<ForgetList, 'blockingText'>,
   ) {}
 
   /** Build a compact user/assistant transcript (tool noise stripped). */
@@ -76,6 +79,11 @@ export class FactExtractor {
     const facts = parseFacts(text);
     let changed = 0;
     for (const f of facts) {
+      const text = `${f.value} ${f.subject.replace(/_/g, ' ')}`;
+      if (this.forgotten && (await this.forgotten.blockingText(text))) {
+        log.info('Fact skipped: matches a forgotten memory', { subject: f.subject });
+        continue;
+      }
       if (this.store.upsert(source ? { ...f, source } : f)) changed++;
     }
     if (facts.length > 0) log.info('Facts extracted', { found: facts.length, changed, source });
