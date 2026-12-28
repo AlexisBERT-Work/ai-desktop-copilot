@@ -3,7 +3,7 @@
 > **Ce document répond à une seule question : que reste-t-il à faire ?**
 > Il existe pour que les contradictions et les manques **cessent d'être
 > implicites**. Rien ici n'est un bug bloquant : ce sont des décisions que
-> quelqu'un doit prendre, et des dettes assumées. À jour au 2026-12-02.
+> quelqu'un doit prendre, et des dettes assumées. À jour au 2026-12-11.
 >
 > Où en est le projet : [SUIVI.md](SUIVI.md) · ce que l'agent sait faire :
 > [CAPACITES.md](CAPACITES.md) · ce qu'il ne sait pas faire :
@@ -13,7 +13,7 @@
 
 ## 0. Ce qui bloque sur toi
 
-Onze choses restent ouvertes, et **aucune ne peut être faite sans toi** :
+Treize choses restent ouvertes, et **aucune ne peut être faite sans toi** :
 
 | #   | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Pourquoi c'est à toi                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,8 +28,10 @@ Onze choses restent ouvertes, et **aucune ne peut être faite sans toi** :
 | 9   | **Mesurer le vocabulaire au micro** (PR #40, dans `dev`), depuis `apps/desktop/src-tauri` : `$env:CATDESK_DICTEE='C:\dictee'; cargo test feuille_de_dictee -- --ignored` écrit les deux feuilles. Interrupteur « Écrire les noms propres… » **coupé**, dicter dans Bloc-notes `feuille-noms.txt` (60 phrases) puis `feuille-phrases.txt` (100), une phrase par ligne, enregistrées en `noms.txt` et `phrases.txt` dans le même dossier. Puis `cargo test mesure_vocabulaire_sur_ma_dictee -- --ignored --nocapture`. | Le banc ne lit qu'avec deux voix de synthèse Piper (cible : +30 points de noms exacts, 1 % de faux remplacements au plus). Seule ta voix dit si ça tient. Le score compare avant et après sur **le même** enregistrement. Pour tes propres noms : copie en variante (« = ») ce que la voix écrit à leur place, jamais un mot courant, puis relance avec `$env:CATDESK_VOCABULAIRE='<ton fichier>'`. |
 | 10  | **Retrouver le projet Supabase `catdesk-news`** (`mpnpfbfjjkujiyeqrcwc`) dans le tableau de bord Supabase, et le réactiver s'il est en pause (ou dire sur quel compte il est).                                                                                                                                                                                                                                                                                                                                       | Son adresse ne se résout plus depuis le 2026-11-18 : la veille et le récap n'arrivent plus sur Le Fil (l'étape « Publier dans le fil » échoue chaque nuit ; mail et archive partent quand même). Les dailys de CatDesk visent la même base, écrite dans les exe installés : la restaurer vaut mieux qu'en recréer une. Le compte Supabase relié aux sessions ne la voit pas.                        |
 | 11  | **Essayer l'écran par zones et un PDF scanné sur de vrais fichiers** (PR #55 et #56) : un courrier scanné et un relevé dans `parse_document`, une boîte de dialogue et Word sous `ocr_region` avec `layout: true`.                                                                                                                                                                                                                                                                                                   | Les bancs (`packages/ocr-vision/bench/`) n'ont lu que des documents et des écrans fabriqués. Seuls tes vrais fichiers et tes écrans (thème sombre, petites polices) disent si les seuils tiennent.                                                                                                                                                                                                  |
+| 12  | **Télécharger Qwen4-35B-A3B, si tu le veux** (Ollama 0.40.21 ou plus) : vérifier d'abord la taille des tags sur la fiche Ollama (de l'ordre de 20 Go en Q4 pour 35 Md de paramètres), puis la mesure du Plan H.                                                                                                                                                                                                                                                                                                      | Gros téléchargement et place disque : ta décision. Les rapports se contredisent sur la VRAM (9,8 à 24 Go) ; seule une mesure sur la RX 6700 tranche.                                                                                                                                                                                                                                                |
+| 13  | **Installer Windows-MCP, si tu le veux** : `uv tool install windows-mcp` (version épinglée, Python 3.14+ et `uv` requis), puis les 10 tâches de la mesure du Plan H, point H3.                                                                                                                                                                                                                                                                                                                                       | Code tiers qui clique et tape avec les droits de ton compte : l'installer est ta décision, comme Kensaku (point 7). Seules tes vraies applis disent si 7 tâches sur 10 passent.                                                                                                                                                                                                                     |
 
-Les points 1 à 5 forment le jalon **0.2.0** ci-dessous ; les points 6 à 11 ne
+Les points 1 à 5 forment le jalon **0.2.0** ci-dessous ; les points 6 à 13 ne
 dépendent d'aucune version.
 
 ---
@@ -348,7 +350,8 @@ rien à faire au milieu d'un journal.
     `gemma4:12b`, `qwen3.5:9b`. Pour les Qwen3.5 hybrides, vérifier d'abord la
     réutilisation du cache de préfixe sous Ollama (`scripts/latency-bench.mjs`) :
     les rapports se contredisent selon les versions, et tout le gain de latence
-    du 2026-10-08 en dépend.
+    du 2026-10-08 en dépend. Ollama 0.40.20 au moins avant `gemma4:12b`
+    (appels d'outils corrigés) ; Qwen4-35B-A3B à mesurer d'abord (Plan H).
 - **Pistes de la veille GitHub** (rapports du 6 au 16/11, workflow `ai-veille.yml`).
   Les pistes retenues ont été développées une par une, une branche et une PR
   chacune, puis fusionnées dans `dev` le 2026-11-21 :
@@ -523,6 +526,143 @@ rien à faire au milieu d'un journal.
   - Étape « Publier dans le fil » de la veille : laissée bloquante exprès. Le
     run rouge est le seul signal de la panne Supabase (§ 0, point 10) ; le
     mail et l'archive partent avant elle.
+
+- **Plan H — veille du 3 au 11/12** (analyse du 2026-12-11, 9 rapports relus,
+  détail dans l'artefact `veille-archive`) : une branche et une PR vers `dev`
+  par point, aucune fusionnée sans toi. Rien n'est encore développé. Ordre
+  conseillé : H1 d'abord (c'est une faille), puis H2, H3, H4, H5.
+  - **H1. `run_sqlite` : fonctions fichier du CLI bloquées** (5/12, d'après
+    sqlguardllm ; branche `fix/sqlite-safe-mode`). Vérifié dans `dev` : la
+    piste de la veille (un CTE ou un `SELECT … INTO` qui écrit) est déjà
+    fermée par `-readonly`. Le vrai trou est ailleurs : le shell `sqlite3`
+    fournit `readfile()`, `writefile()`, `edit()` et `load_extension()`.
+    `SELECT writefile('…', …)` commence par SELECT, passe donc la garde, et
+    `-readonly` ne protège que la base, pas le disque ; `readfile()` lit hors
+    de la liste blanche des chemins. L'outil est `medium` sans confirmation :
+    accordé une fois, il ne redemande plus. À faire :
+    - lancer toujours `sqlite3 -safe`, en lecture comme en écriture : le mode
+      sûr du shell refuse `ATTACH`, ces fonctions, `zipfile` et
+      `fts3_tokenizer`. Un `sqlite3` sans `-safe` (avant 3.37) est refusé,
+      avec la commande de mise à jour ;
+    - deuxième garde, pure : ces noms et `ATTACH` refusés partout dans la
+      requête, commentaires retirés ; dans `query_database` en lecture
+      seule, `INTO OUTFILE`/`DUMPFILE`, `lo_export` et `pg_read_file` aussi ;
+    - tests : la garde en unitaire, le vrai CLI (sauté s'il est absent) :
+      `writefile` échoue sans créer de fichier, `readfile` échoue,
+      `SELECT 1` passe, une écriture avec `read_only=false` passe encore.
+      Le corpus d'attaques de sqlguardllm (Apache-2.0, 69 attaques, 34
+      requêtes légitimes) sert de jeu : 0 attaque acceptée, 0 requête
+      légitime refusée ;
+    - [SECURITE.md](SECURITE.md) à jour. Le validateur sqlglot proposé par
+      la veille reste en 🟡 : `-safe` ferme le trou sans dépendance.
+  - **H2. Lire un post X depuis son lien** (11/12, idée de muse-xkit, aucun
+    code repris ; branche `feat/lire-post-x`). Pas de nouvel outil : dans
+    `read_webpage`, une URL `x.com` ou `twitter.com` de forme
+    `/<compte>/status/<id>` (avec `?s=…`, `/photo/1`, `i/web/status/<id>`)
+    part vers l'API publique de FxEmbed (`api.fxtwitter.com/2/status/<id>`,
+    repli sur la v1). Le module pur `lib/xPost.ts` lit l'URL et met le JSON
+    en texte court : auteur, compte, date, texte, post cité, texte
+    alternatif des médias, compteurs. Les réponses par `/2/conversation`, 20
+    au plus, réduites par `fitToBudget`. Appel par `lib/http` (délai et
+    taille bornés) ; sortie passée par `sanitizeToolOutput` et le filtre des
+    caractères invisibles comme toute page. Post supprimé, compte protégé ou
+    FxEmbed en panne : un échec net, avec `browser_navigate` en suggestion,
+    jamais un résumé inventé. Pas de Nitter, de Grok, de Weir ni de Tor.
+    Mots « tweet » et « post X » dans `llm/toolKeywords.ts` (sans toucher aux
+    `STOPWORDS`). Mesure de la veille : 20 vrais liens (simple, fil, cité,
+    image, supprimé, protégé, x.com et twitter.com), au moins 18 rendus
+    justes, sortie sous 1 500 tokens avec 20 réponses, aucune annotation à
+    tort de `claimCheck` ni de `numberCheck`, et « résume ce tweet <lien> »
+    propose `read_webpage` 5 fois sur 5. À écrire dans
+    [LIMITES.md](LIMITES.md) : FxEmbed est un service tiers non officiel, et
+    l'adresse du post lu part chez lui.
+  - **H3. Windows-MCP par le client MCP borné** (10/12 ; prolonge slipwing du
+    1/12 et le reste « clic ou saisie » des fenêtres UIA, Plan E ; branche
+    `feat/windows-mcp`). Pas de code produit, une déclaration : installer
+    par `uv tool install windows-mcp` (version épinglée, relue avant chaque
+    mise à jour ; § 0, point 13), puis `windows-mcp.exe serve` en `command`,
+    sans `uvx` au démarrage. Liste blanche de 3 ou 4 outils (état de la
+    fenêtre, clic, saisie, peut-être raccourci clavier), **jamais**
+    PowerShell, le lancement d'applis ni les fichiers ; `risk: high`,
+    `maxOutputChars` ≈ 3 000, `env: { "ANONYMIZED_TELEMETRY": "false" }`
+    (la télémétrie est active par défaut) ; mots-clés « clique », « tape
+    dans », « remplis le champ », sans voler ceux de `read_window`. Mesure de
+    la veille : 10 tâches réelles (Bloc-notes : taper puis enregistrer sous ;
+    Explorateur ; un interrupteur de Paramètres ; un formulaire Word ou
+    Outlook), seuil 7/10 sans clic à côté, premier token +4 s au plus quand
+    le serveur est proposé et rien sur les autres tours (c'est aussi la
+    mesure encore due au client MCP). Cas limites : appli en administrateur
+    (UIPI), champ mot de passe, deux fenêtres au même titre. Au passage, un
+    test dans `mcp.test.ts` garde ce qui est vérifié pour le SDK MCP TS 2.5
+    (9/12) : `renderMcpContent` ne retombe sur `structuredContent` que sans
+    bloc texte, donc un serveur qui envoie les deux n'est pas lu deux fois.
+    Résultat dans [CAPACITES.md](CAPACITES.md) § 3 bis, à la place de
+    l'entrée cua. Sous le seuil : la voie native, `Invoke`/`ValuePattern`
+    dans `core/desktop.rs` par l'id d'élément de `read_window` (code de
+    deskuse, 10/12, comme référence).
+  - **H4. « Oublie que… » qui reste oublié** (3/12, idée de QuoteMem, aucun
+    code repris ; branche `feat/oublier`). Vérifié dans `dev` : rien ne
+    permet d'oublier (`search_memory` et `store_memory` seulement,
+    `WarmMemoryStore` sans suppression, et `FactExtractor` peut réapprendre
+    un fait effacé). Un outil `forget_memory` (76ᵉ, 🟡) : il cherche dans
+    `VectorStore` et `WarmMemoryStore`, **montre ce qu'il va effacer et
+    demande confirmation** (« oublie mon rendez-vous » quand il y en a deux :
+    il demande lequel), efface, puis écrit une pierre tombale (vecteur
+    `nomic-embed-text` et mots-clés, pas l'énoncé en clair).
+    `FactExtractor`, `store_memory` et `search_memory` la consultent : un
+    fait identique est refusé, un fait proche signalé ; seule une phrase de
+    l'utilisateur postérieure à l'oubli peut le réintroduire. Règles
+    déterministes, sans juge par le modèle. `checks/claimCheck.ts` couvre
+    « c'est oublié » comme « c'est noté ». Mots « oublie », « efface de ta
+    mémoire » dans `llm/toolKeywords.ts`, plus la procédure d'un nouvel
+    outil (`registerTools`, `permissions.ts`,
+    [CAPACITES.md](CAPACITES.md)). Mesure de la veille : 20 scénarios, le
+    fait poussé à revenir par trois voies (question directe, phrase de
+    l'assistant, extraction de fond) : 0 retour sur 60 essais ; 20 faits
+    voisins non oubliés restent trouvés à 100 %. Peut partager sa table avec
+    la mémoire par événements (os-memory, 🟡 du Plan G).
+  - **H5. Citations et unités vérifiées** (4/12, d'après FactPack ; prolonge
+    `numberCheck` du 19/11 et la 🟡 tingo ; branche
+    `feat/citations-verifiees`). Trois règles portées en TS dans `checks/`,
+    sans le paquet Python : un nouveau `quoteCheck.ts` cherche mot pour mot,
+    après normalisation, une citation entre « », "" ou “” dans les sources
+    du tour ; `numberCheck.ts` normalise unité et devise (« 1,2 Md€ » =
+    « 1,2 milliard d'euros », « % » ≠ « points ») et rattache un nombre à sa
+    métrique. Toujours une mention, jamais un blocage, rien dans le prompt
+    système. Mesure de la veille : 30 réponses françaises piégées tirées de
+    vraies sorties (`search_dailies`, `read_webpage`, `get_market`), au moins
+    24 repérées ; 0 annotation à tort sur le banc (3 aujourd'hui) ; moins de
+    20 ms par réponse. Cas limites : années, montants arrondis par le modèle,
+    citations traduites de l'anglais.
+  - **Mesure : Qwen4-35B-A3B** (Ollama 0.40.21, 5/12 ; § 0, point 12). Un
+    MoE à 3 Md de paramètres actifs, premier candidat sérieux d'« Essai
+    d'autres modèles ». Les rapports se contredisent : 9,8 à 11,9 Go en 1-2
+    bits (5/12), 24 Go de VRAM (10/12). Mesurer d'abord la VRAM et la
+    réutilisation du cache de préfixe (`scripts/latency-bench.mjs`), puis
+    `eval --model` contre `qwen3:14b` (117/132, premier token médian 6,0 s).
+    Adopté seulement s'il fait au moins autant sur ces trois points.
+  - À garder (🟡), rangés sous ce qu'ils prolongent : lire les sites où tu es
+    connecté par ta session Chrome (OpenCLI, 8/12) → navigateur site par
+    site (#42) et Reddit absent de `search_web`, le périmètre des cookies à
+    décider d'abord ; régler le mode oral sur des centaines de réponses
+    relues à l'aveugle (persona-loop, 7/12) → « Réglage guidé » et
+    `scripts/oral-bench.mjs` ; diagnostic Wi-Fi en lecture seule
+    (wifi-optimizer, 9/12) → un `SKILL.md` pour `load_skill`, chaque commande
+    par `run_command` confirmé ; vrais Word et Excel modifiés (genoffice,
+    10/12) et groupes WhatsApp ou Telegram résumés (ConnectChats, 11/12, en
+    HTTP) → client MCP (#44) et la décision « serveur distant », la même que
+    Home Assistant ; recette écrite par l'agent puis rejouée sans lui
+    (abgeholt, 9/12) → « Tâches planifiées fiables » ; décodage contraint
+    par une liste blanche d'actions (makase, 11/12) → garde-fous ; lettres
+    RGPD aux courtiers en données (5/12, registres surtout américains) ;
+    petits modèles CPU pour l'écran (cactus, 9/12, ni Windows ni français
+    documentés).
+  - Versions : Ollama 0.40.20 corrige les appels d'outils de Gemma 4 (à
+    prendre avant l'essai de `gemma4:12b`) ; SDK MCP TS 2.5.0 vérifié sans
+    effet (test dans H3) ; sherpa-onnx (10/12) et Playwright (11/12, son
+    lanceur de tests seulement) : rien pour CatDesk.
+  - Rien à retenir le 6/12 ; les réseaux de faux dépôts nés à la même minute
+    restent écartés par les signaux du Plan F.
 
 - **Voix — phases 2 et 3** (la phase 1, parler/écouter par `Ctrl+Espace`, est
   livrée le 2026-09-11 ; voir [CAPACITES.md](CAPACITES.md) § 1 bis). Ce qui
