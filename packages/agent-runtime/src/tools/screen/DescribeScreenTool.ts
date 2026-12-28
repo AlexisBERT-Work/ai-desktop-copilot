@@ -4,6 +4,7 @@ import { BaseTool } from '../base/BaseTool';
 import { jsonSchemaFrom } from '../base/zodSchema';
 import { OcrSidecarClient } from '../../lib/ocrSidecar';
 import type { OllamaClient } from '../../llm/OllamaClient';
+import { readScreenZones, zonesForModel } from './OcrRegionTool';
 
 const argsSchema = z.object({
   prompt: z
@@ -86,7 +87,8 @@ export class DescribeScreenTool extends BaseTool<Args> {
       for await (const chunk of stream) {
         if (chunk.type === 'token') description += chunk.content;
         else if (chunk.type === 'error') {
-          return this.fail(
+          return this.ocrFallback(
+            args,
             `Modèle de vision indisponible (${this.visionModel}): ${chunk.error}. ` +
               `Installe-le avec \`ollama pull ${this.visionModel}\`.`,
           );
@@ -94,14 +96,36 @@ export class DescribeScreenTool extends BaseTool<Args> {
       }
 
       const text = description.trim();
-      if (!text) return this.fail("Le modèle de vision n'a rien renvoyé");
+      if (!text) return this.ocrFallback(args, "Le modèle de vision n'a rien renvoyé");
       return this.ok({
         description: text,
         model: this.visionModel,
         source: args.region ? 'region' : args.activeWindowOnly ? 'active_window' : 'fullscreen',
       });
     } catch (err) {
-      return this.fail(`Description impossible: ${String(err)}`);
+      return this.ocrFallback(args, `Description impossible: ${String(err)}`);
+    }
+  }
+
+  /**
+   * Repli quand le modèle de vision manque ou échoue (veille du 25/11) : le
+   * texte de l'écran rangé par zones, lu par Tesseract sur le CPU. Le modèle
+   * de chat sait au moins ce qui est écrit et où ; le résultat dit que les
+   * images, couleurs et icônes n'ont pas été vues.
+   */
+  private async ocrFallback(args: Args, visionError: string): Promise<ToolResult> {
+    try {
+      const zones = await readScreenZones({
+        ...(args.region ? { region: args.region } : {}),
+        activeWindowOnly: args.activeWindowOnly ?? false,
+      });
+      return this.ok({
+        fallback: 'ocr',
+        note: `${visionError} Repli : seul le texte de l'écran a été lu (OCR), rangé par zone. Images, couleurs et icônes non vues : ne pas les décrire.`,
+        ...zonesForModel(zones),
+      });
+    } catch (err) {
+      return this.fail(`${visionError} Repli OCR impossible aussi : ${String(err)}`);
     }
   }
 }

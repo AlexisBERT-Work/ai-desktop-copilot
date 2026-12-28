@@ -78,6 +78,23 @@ React (UI) → Tauri IPC → cœur Rust (sandbox + permissions + audit)
 
 OCR testé en réel : lit le texte de l'écran à ~80 % de confiance (FR+EN).
 
+**Écran lu par zones** (veille du 25/11, d'après omma, Plan G point 2,
+2026-12-02). `ocr_region` avec `layout: true` range le texte sur une grille de
+3 × 3 (« au centre », « en bas à droite »…) : qwen3:14b sait ce que dit une
+boîte de dialogue et où se trouve un bouton, sans charger `minicpm-v` (aucun
+swap de VRAM). Une ligne est coupée là où deux mots sont très espacés (deux
+colonnes), un morceau de moins de 2 caractères alphanumériques ou sous 40 % de
+confiance est écarté, la sortie est plafonnée (3 000 caractères), et un écran
+sans texte lisible porte l'avertissement `ocr_low_confidence` au lieu d'un
+texte deviné. C'est aussi le **repli de `describe_screen`** quand le modèle de
+vision manque, échoue ou ne répond rien (`fallback: "ocr"`). `ocr_region` ne
+renvoie plus la capture en base64 : le modèle de chat ne voit pas les images,
+et jusqu'à 200 000 caractères en étaient relus. Banc
+(`packages/ocr-vision/bench/screen_zones_bench.py`, 20 captures fabriquées) :
+46 textes sur 46 dans la bonne zone (43 avec les accents exacts), 5 écrans sans
+texte sur 5 avertis sans rien d'inventé, 150 tokens au plus, 0,4 s par capture
+sur le CPU. Pas comparé à `minicpm-v` sur les mêmes captures.
+
 **Fenêtres par UI Automation** (veilles du 15 et du 19/11, Plan E point 2,
 2026-11-21). `read_window` lit l'arbre d'accessibilité de Windows au lieu d'une
 capture + OCR : une liste numérotée d'éléments (« 3. bouton « Enregistrer » »,
