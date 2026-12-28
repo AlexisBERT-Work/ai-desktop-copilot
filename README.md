@@ -244,7 +244,7 @@ maintained in **[docs/CAPACITES.md](docs/CAPACITES.md)** (single source of truth
 French); current limits are in [docs/LIMITES.md](docs/LIMITES.md).
 
 The agent runs in the `research` profile by default: 25 developer and infra tools are
-not exposed to the chat, leaving 44. Set `CATDESK_TOOL_PROFILE=full` to expose all 69.
+not exposed to the chat, leaving 54. Set `CATDESK_TOOL_PROFILE=full` to expose all 79.
 
 ---
 

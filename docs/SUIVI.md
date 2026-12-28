@@ -45,6 +45,19 @@ supprimée. Repassé sur `dev` (qui a son code) le 2026-12-04.
 Restent : la mise en commun des aides zip de #52 et #53 ; le banc
 complet avec `qwen3:14b` sur les points des Plans D et E.
 
+**Le 2026-12-28, les quinze PR en attente ont été réunies**, une à une, chacune
+vérifiée (types, lint, format, tests agent, desktop et Python,
+`eval --selection`) : #59, #61, #67, #55, #56, #57, #62, #63, #64, #65, #68,
+#69, puis les Plans G, H et I (#58, #60, #66). Conflits de documentation réglés
+en gardant les deux côtés ; un seul dans le code (`evalTasks.ts`, deux tâches
+voisines). Le catalogue passe à **79 outils** (`read_video`, `forget_memory`,
+`show_on_screen`, `analyze_storage`). Résultat : 1 834 tests agent (+1 sauté),
+114 desktop, 70 Python (+2 sautés) ; sélection 63/63 sur `dev`, 49/54 sur
+`holdout`. Restent : l'essai de `show_on_screen` dans la vraie application (#68
+le demandait avant fusion), le banc avec `qwen3:14b`, et **Security Audit**,
+de nouveau rouge : l'override de #59 tient, mais des avis plus récents
+(vite, mysql2, parse5, domutils) sont sortis depuis.
+
 **Supabase `catdesk-news` injoignable depuis le 2026-11-18** : son adresse
 ne se résout plus, et l'étape « Publier dans le fil » des workflows de veille
 et de récap échoue chaque nuit (mail et archive partent quand même). Les
