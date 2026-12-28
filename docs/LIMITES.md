@@ -158,6 +158,14 @@ aujourd'hui classé `critical`.
   de confirmation. Pas d'écran pour revoir la liste des souvenirs oubliés :
   elle vit dans `forgotten.json`. Pas encore mesuré au banc avec `qwen3:14b`
   (Ollama éteint le jour de l'essai).
+- **Citations vérifiées (`quoteCheck`, 2026-12-11)** : seulement après un outil
+  source (page, document, mail, dailys, bourse), comme les chiffres. Une
+  citation traduite (source en anglais, réponse en français) est annotée, car
+  elle n'est pas mot pour mot. Un passage en italique ou sans guillemets n'est
+  pas vu. Les unités (% contre points, € contre $) ne sont pas encore
+  vérifiées. Pas encore mesuré sur le banc complet avec `qwen3:14b` (Ollama
+  éteint le jour de l'essai) : la mesure a porté sur de vraies citations de
+  presse recopiées.
 - **`search_web` n'est pas un moteur généraliste** : quatre sources publiques
   sans clé (Wikipédia, Hacker News, GitHub, Stack Overflow). Une question sur
   un commerce, un horaire, un prix ou une actualité locale ne trouve rien :
