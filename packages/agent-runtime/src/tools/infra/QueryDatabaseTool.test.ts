@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { isReadOnlyDbQuery, detectDialect, QueryDatabaseTool } from './QueryDatabaseTool';
+import {
+  isReadOnlyDbQuery,
+  detectDialect,
+  QueryDatabaseTool,
+  serverFileAccess,
+} from './QueryDatabaseTool';
 import { expectFail } from '../base/testResult';
 
 describe('isReadOnlyDbQuery', () => {
@@ -67,5 +72,37 @@ describe('QueryDatabaseTool', () => {
       connection_string: 'postgres://u:p@127.0.0.1:1/db',
     });
     expect(expectFail(r).error).toContain('lecture seule');
+  });
+
+  it('refuse en lecture seule une requête qui touche aux fichiers du serveur, avant toute connexion', async () => {
+    const r = await tool.run({
+      query: "SELECT pg_read_file('/etc/passwd')",
+      connection_string: 'postgres://u:p@127.0.0.1:1/db',
+    });
+    expect(expectFail(r).error).toContain('pg_read_file() refusé');
+  });
+});
+
+describe('serverFileAccess', () => {
+  it('repère les fonctions fichier de Postgres et MySQL, et INTO OUTFILE', () => {
+    expect(serverFileAccess("SELECT pg_read_file('/etc/passwd')")).toBe('pg_read_file()');
+    expect(serverFileAccess("SELECT lo_export(1234, '/tmp/x')")).toBe('lo_export()');
+    expect(serverFileAccess("SELECT LOAD_FILE('/etc/passwd')")).toBe('load_file()');
+    expect(serverFileAccess("SELECT * FROM t INTO OUTFILE '/tmp/x'")).toBe('INTO OUTFILE');
+    expect(serverFileAccess("SELECT 1 INTO DUMPFILE '/tmp/x'")).toBe('INTO DUMPFILE');
+    expect(serverFileAccess("SELECT * FROM dblink('host=x', 'select 1') AS t(a int)")).toBe(
+      'dblink()',
+    );
+  });
+
+  it("ni un commentaire ni un échappement MySQL ne cachent l'appel", () => {
+    expect(serverFileAccess("SELECT load_file/* x */('/etc/passwd')")).toBe('load_file()');
+    expect(serverFileAccess("SELECT 'x\\'', load_file('/etc/passwd')")).toBe('load_file()');
+  });
+
+  it('laisse passer une lecture ordinaire', () => {
+    expect(serverFileAccess('SELECT * FROM users WHERE id = 1')).toBeNull();
+    expect(serverFileAccess('SELECT file_name, load_time FROM imports')).toBeNull();
+    expect(serverFileAccess('SELECT * INTO nouvelle FROM t')).toBeNull();
   });
 });

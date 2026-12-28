@@ -452,7 +452,12 @@ Ce que fait CatDesk de chaque outil retenu :
 | Requêter **PostgreSQL / MySQL** (SELECT, lecture seule)        | `query_database` |   🟠   |
 
 `run_sqlite` refuse les dot-commands du CLI (`.shell`, `.output`…), qui
-permettaient d'exécuter une commande système.
+permettaient d'exécuter une commande système. Il lance toujours `sqlite3 -safe`
+(3.37 ou plus) et refuse `readfile`, `writefile`, `load_extension`, `fsdir`,
+`ATTACH` et `VACUUM INTO` : il ne lit et n'écrit que la base indiquée.
+`query_database` refuse en lecture seule les fonctions qui touchent aux fichiers du
+serveur (`pg_read_file`, `lo_export`, `load_file`, `INTO OUTFILE`…), voir
+[SECURITE.md](SECURITE.md).
 
 ## 8. Mémoire & RAG
 
