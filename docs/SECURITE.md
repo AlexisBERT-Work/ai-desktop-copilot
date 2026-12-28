@@ -976,3 +976,15 @@ tiers que l'utilisateur pose lui-même (`scripts/fetch-yt-dlp.ps1`,
   demandée. Un yt-dlp compromis dans une release officielle serait lancé
   après son ajout à la table : c'est pourquoi une version ne s'y ajoute
   qu'après lecture de ses notes.
+
+## Mise à jour 2026-12-11 — un post X lu par FxEmbed (veille du 11/12)
+
+- **Ce qui sort** : l'identifiant du post, vers `api.fxtwitter.com` (FxEmbed,
+  service tiers non officiel). C'est une donnée publique, mais elle dit ce que
+  tu lis. Rien d'autre : ni compte, ni cookie, ni clé.
+- **Ce qui entre** : le texte du post, du fil et des réponses, écrit par des
+  inconnus. Il passe par `sanitizeToolOutput` et le filtre des caractères
+  invisibles comme toute page, et il est borné (réponses à 160 caractères, 20
+  au plus, article à 8 000 caractères, puis `fitToBudget`).
+- **Pas repris** de muse-xkit : la recherche par Nitter (instances qui changent
+  chaque mois), Grok, Weir et Tor. Aucun code tiers, seulement l'idée de l'API.

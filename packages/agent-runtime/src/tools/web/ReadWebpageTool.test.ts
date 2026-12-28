@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ReadWebpageTool } from './ReadWebpageTool';
 import { expectFail } from '../base/testResult';
 import {
@@ -168,5 +168,20 @@ describe('ReadWebpageTool.execute (validation, sans réseau)', () => {
   it('rejette les protocoles non http(s)', async () => {
     const res = await tool.run({ url: 'ftp://example.com/file' });
     expect(expectFail(res).error).toMatch(/http/i);
+  });
+});
+
+describe('read_webpage — lien de post X', () => {
+  it("n'ouvre pas x.com en HTTP simple : le lien part vers le lecteur de posts", async () => {
+    const xPost = await import('../../lib/xPost');
+    const spy = vi.spyOn(xPost, 'fetchXPost').mockResolvedValue({
+      ok: false,
+      reason: 'not_found',
+      message: 'Post introuvable : supprimé.',
+    });
+    const res = await new ReadWebpageTool().run({ url: 'https://x.com/jack/status/20?s=20' });
+    expect(spy).toHaveBeenCalledWith('https://x.com/jack/status/20?s=20', '20');
+    expect(expectFail(res).error).toContain('Post introuvable');
+    spy.mockRestore();
   });
 });
