@@ -519,9 +519,28 @@ describe('AgentOrchestrator — fins de run', () => {
 
     expect(steps).toEqual([
       { type: 'token', content: 'déb' },
+      { type: 'token', content: '\n\n(Réponse interrompue : connexion perdue)' },
       { type: 'error', content: 'connexion perdue' },
     ]);
     expect(h.completeRun).toHaveBeenCalledWith(expect.any(String), 'error');
+  });
+
+  it('une réponse coupée par Ollama ne va ni en cache ni en mémoire', async () => {
+    const h = makeHarness({
+      withCache: true,
+      turns: [[token('déb'), { type: 'error', error: 'coupé' }]],
+    });
+    await collect(h.orchestrator.process('question', 'conv-1', CONFIG));
+
+    expect(h.cachePut).not.toHaveBeenCalled();
+    expect(h.recordTurn).not.toHaveBeenCalled();
+  });
+
+  it('rien affiché avant la panne : pas de mention « interrompue », juste error', async () => {
+    const h = makeHarness({ turns: [[{ type: 'error', error: 'Ollama non disponible' }]] });
+    const steps = await collect(h.orchestrator.process('salut', 'conv-1', CONFIG));
+
+    expect(steps).toEqual([{ type: 'error', content: 'Ollama non disponible' }]);
   });
 
   it("s'arrête net (audit « interrupted ») quand le signal est déjà annulé", async () => {

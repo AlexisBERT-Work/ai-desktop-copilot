@@ -170,6 +170,12 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Fixed
 
+- **A reply cut off by Ollama no longer passes for a complete one.** When a generation broke
+  midway, the error line in the stream was ignored, and a stream closed before its final
+  line ended without a word: the chat showed the partial text as the answer, and digests and
+  extracted facts were built on it. Both cases are now errors. The chat keeps the text already
+  shown and adds « (Réponse interrompue : …) » with the reason; background calls fail instead
+  of returning truncated text. The Stop button stays silent.
 - **Anyone could publish a fake daily.** `publish_daily_if_missing`, the open RPC every
   CatDesk install uses to publish the standard batch, only checked the start of the
   title. With the public anon key, anyone could publish any title behind a valid prefix
