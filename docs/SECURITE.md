@@ -736,6 +736,27 @@ photos, PDF, archives zip de XML (Office, OpenDocument)
   inspecté ; le résultat dit ce qui ne l'est pas (`nonVerifie` : contenu
   visible des pages, scans noircis dans l'image).
 
+## Mise à jour 2026-12-17 — ce qui remplit le disque (veille du 12/12)
+
+`analyze_storage` (🟢, lecture seule) lit la taille de dossiers qui **sortent de
+la liste blanche des chemins** : `AppData`, `Program Files`, `ProgramData`,
+`Windows\SoftwareDistribution\Download`. Exception acceptée avec
+le Plan I. Ce qui la borne :
+
+- **Aucun chemin en entrée** : l'outil n'a pas d'argument, et la méthode du
+  sidecar (`system.analyze_storage`) ignore ses paramètres. Les emplacements sont
+  écrits en dur dans `ocr-vision/files/storage_scan.py` ; tout ajout se relit ici.
+- **Aucun fichier ouvert** : les tailles viennent des listages de dossiers. Un
+  fichier OneDrive « en ligne seulement » n'est donc jamais téléchargé.
+- **En sortie** : des tailles et des noms de dossiers, jamais un nom de fichier ni
+  le nom du compte (tests). Les noms de dossiers du profil vont au modèle local,
+  après `sanitizeToolOutput`.
+- **Jonctions et liens non suivis** ; 15 s au plus, 4 fils.
+- **Aucune suppression**, ni ici ni par `run_command` : la description l'interdit,
+  et `run_command` reste 🟠, confirmé à chaque fois.
+- **Risque résiduel** : un dossier jaune conseillé à tort. Le doute va toujours en
+  jaune, seuls quatre groupes d'emplacements connus sont verts.
+
 ## Mise à jour 2026-11-21 — client MCP (veille du 15/11)
 
 L'agent peut appeler les outils de serveurs MCP que l'utilisateur déclare dans

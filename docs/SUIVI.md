@@ -73,7 +73,7 @@ job Rust échouait sur un cache sherpa-onnx incomplet : corrigé le 2026-10-12.
 
 ## 2026-12-17 — Montrer où cliquer (Plan I, point 3)
 
-Outil **`show_on_screen`** (🟢, le 76ᵉ) : un anneau et une phrase autour d'un
+Outil **`show_on_screen`** (🟢, le 78ᵉ) : un anneau et une phrase autour d'un
 élément, 8 s, sans jamais cliquer. Recherche dans `core/desktop.rs`
 (`find_element`), fenêtre dans `core/screen_ring.rs`, vue dans
 `features/screen-ring/`.
@@ -93,6 +93,35 @@ Outil **`show_on_screen`** (🟢, le 76ᵉ) : un anneau et une phrase autour d'u
   l'essai, Windows met ces applis en veille), Word et Outlook réels, un second
   écran et les échelles 100 % et 150 % (calcul testé seulement), `qwen3:14b`, et
   la chaîne entière dans l'application.
+
+## 2026-12-17 — Ce qui remplit le disque (Plan I, point 4)
+
+Outil **`analyze_storage`** (🟢), mesure dans `ocr-vision/files/storage_scan.py`.
+Détail : [CAPACITES.md](CAPACITES.md) § 7, exception à la liste blanche dans
+[SECURITE.md](SECURITE.md).
+
+- **Élargi par rapport au plan** : sans les dossiers d'applications, 317 Go sur
+  765 restaient invisibles sur le portable, dont 219 Go de jeux Steam.
+  `Program Files`, `ProgramData`, les jeux et la mémoire virtuelle sont ajoutés à
+  la liste figée. Corbeille en jaune, pas en vert : ce sont des fichiers de
+  l'utilisateur.
+- **Mesuré sur le portable** : 15,1 s, ~650 Go attribués sur 765 (24 s pour tout
+  finir). Parcours de disque déjà en mémoire ; pas mesuré juste après un
+  démarrage. Sortie : ~2 000 caractères.
+- **pnpm** : les liens physiques vers son cache sont comptés une fois. Lire le
+  nombre de liens coûte 0,3 ms par fichier : un échantillon par `.pnpm` tranche.
+- **Essai avec `qwen3:8b`** (vrai orchestrateur, vraie mesure, 5 manches) : outil
+  appelé pour **41 demandes neuves sur 50**, 8 sur 10 à la dernière (objectif : 9) ; 0 sur 15 témoins ; aucune suppression tentée. Les ratés sont surtout des
+  mots-clés absents, ajoutés au fur et à mesure.
+- **Forme du résultat revue deux fois** : avec une couleur par ligne, le modèle
+  conseillait d'effacer les jeux et disait des caches « rien à faire » ; puis que
+  le dossier de Docker se vide « sans perdre de données ». Postes rangés par
+  risque et phrase `attention` : plus vu ensuite, sauf pour la corbeille, dite
+  une fois sans perte.
+- **Reste** : sans appeler l'outil, le modèle a répondu « oui » à « je peux
+  supprimer les modèles Ollama ? » ; et il a écrit une fois « le ménage est
+  terminé » alors que rien n'avait été supprimé. Pas essayé : `qwen3:14b`, la
+  chaîne entière dans l'application.
 
 ## 2026-11-22 — Ce qu'un fichier révèle (Plan E, point 5)
 

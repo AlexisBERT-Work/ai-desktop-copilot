@@ -148,6 +148,11 @@ def dispatch(method: str, params: dict) -> Any:
             from files.leak_inspector import inspect_file_leaks
             return inspect_file_leaks(params["path"])
 
+        case "system.analyze_storage":
+            # Aucun parametre, par choix : l'appelant ne designe pas de chemin.
+            from files.storage_scan import analyze_storage
+            return analyze_storage()
+
         case "files.analyze_data":
             return analyze_data(params)
 

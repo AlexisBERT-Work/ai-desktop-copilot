@@ -52,8 +52,8 @@ describe('cohérence outils ↔ permissions', () => {
   const registered = registry.getEnabled();
   const permissionNames = Object.keys(DEFAULT_PERMISSION_CONFIG.tools);
 
-  it('enregistre bien les 78 outils', () => {
-    expect(registered.length).toBe(78);
+  it('enregistre bien les 79 outils', () => {
+    expect(registered.length).toBe(79);
   });
 
   it('chaque outil enregistré a une entrée de permission', () => {
@@ -138,7 +138,7 @@ describe("profil 'research' (bot articles + recherche)", () => {
   });
 
   it('compte : catalogue complet moins les exclusions', () => {
-    expect(names.size).toBe(78 - RESEARCH_EXCLUDED.size);
+    expect(names.size).toBe(79 - RESEARCH_EXCLUDED.size);
   });
 });
 
