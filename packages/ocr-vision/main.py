@@ -226,6 +226,7 @@ def parse_pdf(params: dict) -> dict:
         params["path"],
         max_pages=params.get("maxPages", 50),
         start_page=params.get("startPage", 1),
+        max_ocr_pages=params.get("maxOcrPages", 6),
     )
 
 

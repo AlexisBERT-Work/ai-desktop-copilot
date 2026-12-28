@@ -158,6 +158,13 @@ aujourd'hui classé `critical`.
   vides. Les cellules fusionnées ne sont pas
   répétées. Les anciens formats binaires (`.ppt`, `.xls`, `.doc`), RTF et EPUB
   ne sont pas lus.
+- **OCR des PDF scannés** : seule l'image embarquée dans la page est relue.
+  Une page à la police sans table Unicode et sans image (texte vectoriel
+  brouillé) est dite illisible, pas relue : il faudrait rendre la page en
+  image (pypdfium2, non embarqué). Au plus 6 pages OCR par appel. L'ordre de
+  lecture est celui de Tesseract : deux colonnes, un tableau ou un tampon
+  peuvent se mélanger. Les filtres d'image que pypdf ne décode pas (JBIG2
+  sans décodeur) rendent la page illisible.
 - **`inspect_file_leaks` repère, il ne nettoie pas** : la copie nettoyée
   proposée par la veille (outil 🟡, original intact, copie scannée à nouveau)
   n'est pas faite. Le rectangle noir n'est cherché que dans les tracés d'un

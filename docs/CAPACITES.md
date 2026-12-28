@@ -118,6 +118,21 @@ XLSX. OpenDocKit, proposé par la veille, est écarté : voir
 [AMELIORATIONS.md](AMELIORATIONS.md) § 4. Non lus : les anciens `.ppt`, `.xls`
 et `.doc`, RTF, EPUB, et le texte des images (pas d'OCR dans ces fichiers).
 
+**PDF scannés relus par OCR** (veille du 27/11, Plan G point 1, 2026-12-02) :
+une page dont la couche texte est vide, illisible (caractères de remplacement,
+zone privée, `(cid:N)`, lettres hors alphabet latin : plus de 30 %) ou dix fois
+plus maigre que la médiane du document est relue par Tesseract fra+eng, à
+partir de l'image embarquée dans la page (`files/pdf_parser.py`). Son en-tête
+le dit (« --- Page 2 (lue par OCR) --- », « peu fiable » sous 50 % de
+confiance), et `ocrPages`, `unreadablePages` ou `ocrSkippedPages` n'apparaissent
+que s'ils ont quelque chose à dire : la sortie d'un PDF natif ne change pas. Au
+plus 6 pages OCR par appel, la suite se lit avec `start_page`. L'OCR ne
+remplace la couche texte que s'il lit davantage (une photo légendée garde sa
+légende). Aucune dépendance ajoutée. Banc (`packages/ocr-vision/bench/pdf_ocr_bench.py`,
+15 PDF fabriqués) : 0 page native sur 25 envoyée à l'OCR, 15 pages scannées
+sur 15 lues, taux d'erreur par caractère médian 3,2 % (max 5,2 %), 0,9 s par
+page sur le CPU, rien en VRAM.
+
 | Avant d'envoyer un fichier                                     | Outil(s)             | Risque |
 | -------------------------------------------------------------- | -------------------- | :----: |
 | **Voir ce qu'un fichier révèle** (GPS, auteurs, commentaires…) | `inspect_file_leaks` |   🟢   |
