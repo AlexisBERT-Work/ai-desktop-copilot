@@ -54,9 +54,9 @@ voisines). Le catalogue passe à **79 outils** (`read_video`, `forget_memory`,
 `show_on_screen`, `analyze_storage`). Résultat : 1 834 tests agent (+1 sauté),
 114 desktop, 70 Python (+2 sautés) ; sélection 63/63 sur `dev`, 49/54 sur
 `holdout`. Restent : l'essai de `show_on_screen` dans la vraie application (#68
-le demandait avant fusion), le banc avec `qwen3:14b`, et **Security Audit**,
-de nouveau rouge : l'override de #59 tient, mais des avis plus récents
-(vite, mysql2, parse5, domutils) sont sortis depuis.
+le demandait avant fusion) et le banc avec `qwen3:14b`. **Security Audit**, de
+nouveau rouge ce jour-là (avis plus récents que #59 : vite, mysql2, parse5,
+domutils), est corrigé le 2026-12-29 dans #70.
 
 **Supabase `catdesk-news` injoignable depuis le 2026-11-18** : son adresse
 ne se résout plus, et l'étape « Publier dans le fil » des workflows de veille

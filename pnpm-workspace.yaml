@@ -43,3 +43,5 @@ overrides:
   # eslint et ses plugins (lint) — injection de commande sous Windows via un
   # .bat (avis critique du 2026-12-02). Même eslint 10.16 exige encore ^7.0.6.
   "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
+  # jsdom 29 > parse5 (tests desktop) : déni de service sur un HTML piégé.
+  "parse5@>=8.0.0 <8.1.1": "^8.1.1"
