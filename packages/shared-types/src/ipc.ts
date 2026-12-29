@@ -53,6 +53,7 @@ export interface DoneEvent {
 
 export interface ErrorEvent {
   conversationId: string;
+  /** Absent quand l'agent meurt pendant un run (`AGENT_EXITED`, sans ids). */
   messageId?: string;
   code: string;
   message: string;

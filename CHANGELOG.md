@@ -204,6 +204,12 @@ Full audit and refactor of the whole repository, then a latency pass (branch
 
 ### Fixed
 
+- **Agent errors stayed invisible.** With Ollama stopped, at the iteration limit or on an
+  internal failure, the chat showed an empty bubble and a generic status: `chat:error`
+  carried no `messageId` and the UI dropped its text. The message now appears in the
+  bubble, after any partial answer, which is kept, and only once when the agent already
+  wrote it there (a reply cut off by Ollama, an empty answer). If the agent dies during a
+  run, the text goes to the bubble in progress.
 - **A reply cut off by Ollama no longer passes for a complete one.** When a generation broke
   midway, the error line in the stream was ignored, and a stream closed before its final
   line ended without a word: the chat showed the partial text as the answer, and digests and

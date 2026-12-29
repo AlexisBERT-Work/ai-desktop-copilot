@@ -58,7 +58,11 @@ interface ChatState {
   appendToken: (conversationId: string, messageId: string, token: string) => void;
   setPlan: (conversationId: string, messageId: string, steps: string[]) => void;
   setToolActivity: (tool: string | null) => void;
-  setError: () => void;
+  /**
+   * Le run échoue : écrit `error` dans la bulle visée. Sans `messageId` (agent
+   * mort pendant le run, `notify_run_lost` côté Rust), c'est la bulle en cours.
+   */
+  setError: (messageId: string | undefined, error: string) => void;
   interrupt: () => Promise<void>;
   /**
    * L'utilisateur s'apprête à écrire (champ focalisé, frappe) : préchauffe le
@@ -85,6 +89,19 @@ function resolveModel(preferred: string | null, recommended: string, available: 
   if (preferred !== null && available.includes(preferred)) return preferred;
   if (available.includes(recommended)) return recommended;
   return available[0] ?? recommended;
+}
+
+/**
+ * Erreur dans la bulle : à la suite d'une réponse partielle, sans jamais l'écraser.
+ * L'agent écrit déjà certaines pannes à la fin du texte (« (Réponse interrompue : …) »,
+ * réponse vide) avant l'étape `error` : elles ne sont pas répétées.
+ */
+function withError(content: string, error: string): string {
+  const text = `**Erreur :** ${error}`;
+  const shown = content.trimEnd();
+  if (shown.length === 0) return text;
+  if (shown.endsWith(error) || shown.endsWith(`${error})`)) return content;
+  return `${shown}\n\n${text}`;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -165,7 +182,7 @@ export const useChatStore = create<ChatState>()(
         set(s => {
           const msgs = s.messages[conversationId];
           const msg = msgs?.find(m => m.id === assistantMessageId);
-          if (msg) msg.content = `**Erreur :** ${String(err)}`;
+          if (msg) msg.content = withError(msg.content, String(err));
           s.isStreaming = false;
           s.streamingMessageId = null;
           s.status = 'error';
@@ -204,8 +221,16 @@ export const useChatStore = create<ChatState>()(
       });
     },
 
-    setError: () => {
+    setError: (messageId, error) => {
       set(s => {
+        // Comme appendToken : un run arrêté (Stop) ou déjà terminé reste tel quel.
+        if (!s.isStreaming) return;
+        // `||` et non `??` : le bridge Rust envoie '' si le step n'avait pas d'id.
+        const targetId = messageId || s.streamingMessageId;
+        const msg = Object.values(s.messages)
+          .flat()
+          .find(m => m.id === targetId);
+        if (msg) msg.content = withError(msg.content, error);
         s.isStreaming = false;
         s.streamingMessageId = null;
         s.status = 'error';

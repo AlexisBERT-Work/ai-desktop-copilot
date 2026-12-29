@@ -216,13 +216,16 @@ export class OllamaClient {
 
     if (!response.ok) {
       const text = await response.text();
-      yield { type: 'error', error: `Ollama error ${response.status}: ${text}` };
+      yield {
+        type: 'error',
+        error: `Ollama a répondu par une erreur (${response.status}) : ${text}`,
+      };
       return;
     }
 
     const reader = response.body?.getReader();
     if (!reader) {
-      yield { type: 'error', error: 'No response body' };
+      yield { type: 'error', error: 'Ollama a renvoyé une réponse sans contenu.' };
       return;
     }
 

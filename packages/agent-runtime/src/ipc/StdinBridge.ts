@@ -438,7 +438,7 @@ export class StdinBridge {
       // `error` sort l'UI de son état « réfléchit… ».
       emit({
         type: 'error',
-        content: `Erreur interne de l'agent : ${String(err)}`,
+        content: `Problème interne de l'agent : ${String(err)}`,
         code: 'INTERNAL',
       });
       this.sendError(requestId, -32603, String(err));
