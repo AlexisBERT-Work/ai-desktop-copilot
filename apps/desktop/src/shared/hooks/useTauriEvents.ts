@@ -137,7 +137,7 @@ export function useTauriEvents() {
     // Error
     unlisteners.push(
       listen<ErrorEvent>(TAURI_EVENTS.chatError, e => {
-        setError();
+        setError(e.payload.messageId, e.payload.message);
         finalizeMessage(e.payload.conversationId, e.payload.messageId ?? '');
         voice.onResponseEnd();
       }),

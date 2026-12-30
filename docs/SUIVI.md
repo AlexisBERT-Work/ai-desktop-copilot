@@ -8,7 +8,7 @@
 >
 > Journal **antéchronologique**. Le détail est gardé sur les deux derniers mois ;
 > avant, une ligne par étape (`git log` a le reste).
-> Dernière mise à jour : 2026-12-17.
+> Dernière mise à jour : 2026-12-29.
 
 ---
 
@@ -54,9 +54,9 @@ voisines). Le catalogue passe à **79 outils** (`read_video`, `forget_memory`,
 `show_on_screen`, `analyze_storage`). Résultat : 1 834 tests agent (+1 sauté),
 114 desktop, 70 Python (+2 sautés) ; sélection 63/63 sur `dev`, 49/54 sur
 `holdout`. Restent : l'essai de `show_on_screen` dans la vraie application (#68
-le demandait avant fusion), le banc avec `qwen3:14b`, et **Security Audit**,
-de nouveau rouge : l'override de #59 tient, mais des avis plus récents
-(vite, mysql2, parse5, domutils) sont sortis depuis.
+le demandait avant fusion) et le banc avec `qwen3:14b`. **Security Audit**, de
+nouveau rouge ce jour-là (avis plus récents que #59 : vite, mysql2, parse5,
+domutils), est corrigé le 2026-12-29 dans #70.
 
 **Supabase `catdesk-news` injoignable depuis le 2026-11-18** : son adresse
 ne se résout plus, et l'étape « Publier dans le fil » des workflows de veille
@@ -83,6 +83,24 @@ depuis juillet), sauf **Security Audit** (#25) : vert sur `dev` depuis la PR #28
 (zod 4, vitest 4, overrides ciblés), fusionnée dans `refactor/audit-complet` le
 2026-10-30 avec #27 et #29 (publication des dailys durcie). Sur la PR #26, le
 job Rust échouait sur un cache sherpa-onnx incomplet : corrigé le 2026-10-12.
+
+## 2026-12-29 — Les erreurs de l'agent s'affichent dans la bulle
+
+Reprise sur `dev` d'une correction du 2026-11-05 restée sur le poste. Une étape
+`error` sans texte déjà écrit ne laissait qu'une bulle vide et un statut
+générique : `chat:error` n'avait pas de `messageId`, et l'UI ignorait son texte.
+
+- **Le texte va dans la bulle du run** (`setError` de `chatStore`), sous la forme
+  `**Erreur :** …`, à la suite d'une réponse partielle qui reste en place. Agent
+  mort pendant un run (`AGENT_EXITED`, sans ids) : dans la bulle en cours.
+- **Pas de doublon** : depuis novembre, l'agent écrit lui-même « (Réponse
+  interrompue : …) » et la réponse vide ; une erreur déjà à la fin de la bulle
+  n'est pas répétée.
+- **Après un Stop ou la fin du run**, une erreur tardive ne change plus rien.
+- **Textes revus, puisqu'ils se lisent désormais** : `INTERNAL`,
+  `MAX_ITERATIONS`, et deux erreurs d'Ollama encore en anglais.
+
+Non essayé dans la vraie application. Les erreurs ne sont pas lues à voix haute.
 
 ## 2026-12-17 — Montrer où cliquer (Plan I, point 3)
 
